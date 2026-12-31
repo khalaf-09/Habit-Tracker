@@ -26,15 +26,20 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const within = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICON = {
-  now: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'), week: svg('<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>'),
-  year: svg('<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/>'), plan: svg('<path d="M4 7h16M4 12h11M4 17h6"/>'),
-  gear: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'),
-  left: svg('<path d="M15 5l-7 7 7 7"/>'), right: svg('<path d="M9 5l7 7-7 7"/>'), close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-  up: svg('<path d="M6 14l6-6 6 6"/>'), down: svg('<path d="M6 10l6 6 6-6"/>')
+  home: svg('<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>'), habits: svg('<path d="M4 6.5l1.5 1.5L8 5M4 16.5l1.5 1.5L8 15M12 7h8M12 17h8"/>'), stats: svg('<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>'),
+  gear: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), pen: svg('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),
+  left: svg('<path d="M15 5l-7 7 7 7"/>'), right: svg('<path d="M9 5l7 7-7 7"/>'), close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), down: svg('<path d="M6 9l6 6 6-6"/>'),
+  grip: '<svg class="gr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>'
+};
+const GLYPH = { // icons a habit can have
+  mosque: '<path d="M4 20V12a8 8 0 0116 0v8M9 20v-4a3 3 0 016 0v4M12 2v2M2 20h20"/>', beads: '<circle cx="12" cy="9" r="6" stroke-dasharray=".1 3.67" stroke-width="3"/><path d="M12 15v6M10 21h4"/>', book: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6zM12 6v13"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>', moon: '<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>', star: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z"/>',
+  wave: '<path d="M3 9c2 0 2.500 2 4.500 2S10 9 12 9s2.500 2 4.500 2S19 9 21 9M3 15c2 0 2.500 2 4.500 2s2.500-2 4.500-2 2.500 2 4.500 2 2.500-2 4.500-2"/>', bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', gym: '<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>', flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 1-2-.5-5 1-8z"/>',
+  cap: '<path d="M2 9l10-5 10 5-10 5zM6 11.500V16c3 2.500 9 2.500 12 0v-4.500"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', bulb: '<path d="M9 18h6M10 21h4M9 18c0-1.500-.3-2.300-1-3a6 6 0 118 0c-.7.7-1 1.500-1 3"/>', drop: '<path d="M12 3c4 5 6 7.500 6 11a6 6 0 01-12 0c0-3.500 2-6 6-11z"/>', bed: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5"/>',
+  phone: '<path d="M8 3h8v18H8zM11 18h2"/>', heart: '<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0112 7.500 4.200 4.200 0 0119.500 10C19.500 15.400 12 20 12 20z"/>', people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5.500a3 3 0 010 5M17.500 14.500c2 .8 3.500 2.700 3.500 5.500"/>', coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.500 12h5"/>',
+  scale: '<path d="M4 4h16v16H4zM8.500 9a5 5 0 017 0l-3.500 3z"/>', leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 14-11 14-2 0-3-1-3-3M5 19c2-4 5-7 9-9"/>', food: '<path d="M7 3v7M4.500 3v4a2.500 2.500 0 005 0V3M7 10v11M17 3c-2 1-3 4-3 7h3M17 3v18"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>', check: '<path d="M4 12.500l5 5L20 6.500"/>'
 };
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19.5 7"/></svg>';
-const PLUS = '<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
-const PLAY = '<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l7 6-7 6"/></svg>';
 
 /* ---------- what the app knows about ---------- */
 const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -49,17 +54,23 @@ const CITIES = [['6th of October', 29.9385, 30.9138], ['Alexandria', 31.2001, 29
 const MOVES = ['March on the spot', 'Arm circles, both ways', 'Squats', 'Push-ups, knees down is fine', 'Glute bridges', 'Plank', 'Reverse lunges', 'Lie face down, lift arms and chest', 'Dead bug, slow and controlled', 'Hip and shoulder stretch'];
 const WORK = 45, MOVE = 60;
 const BUILTIN = [ // in priority order
-  { id: 'pray', kind: 'pray', name: 'Prayers', area: 'faith', level: 1, slot: 'any', goal: 5, first: 1 },
-  { id: 'zikr', kind: 'zikr', name: 'Zikr', area: 'faith', level: 2, slot: 'any', goal: 100 },
-  { id: 'quran', kind: 'quran', name: 'Quran', area: 'faith', level: 2, slot: 'any', goal: 2, first: 1 },
-  { id: 'athkar', kind: 'athkar', name: 'Athkar', area: 'faith', level: 2, slot: 'any', goal: 1 },
-  { id: 'swim', kind: 'weekly', name: 'Swim training', area: 'body', level: 2, slot: 'day', goal: 4, first: 1 },
-  { id: 'study', kind: 'study', name: 'Study', area: 'school', level: 2, slot: 'day', goal: 5, first: 1 },
-  { id: 'qiyam', kind: 'daily', name: 'Qiyam, 2 rakaat', area: 'faith', level: 3, slot: 'night', goal: 1 },
-  { id: 'read', kind: 'read', name: 'Read a chapter', area: 'mind', level: 3, slot: 'night', goal: 1 },
-  { id: 'run', kind: 'weekly', name: 'Run 5 km', area: 'body', level: 3, slot: 'day', goal: 2 },
-  { id: 'workout', kind: 'workout', name: 'Morning workout', area: 'body', level: 3, slot: 'morning', goal: 1 }
+  { id: 'pray', icon: 'mosque', kind: 'pray', name: 'Prayers', area: 'faith', level: 1, slot: 'any', goal: 5, first: 1 },
+  { id: 'zikr', icon: 'beads', kind: 'zikr', name: 'Zikr', area: 'faith', level: 2, slot: 'any', goal: 100 },
+  { id: 'quran', icon: 'book', kind: 'quran', name: 'Quran', area: 'faith', level: 2, slot: 'any', goal: 2, first: 1 },
+  { id: 'athkar', icon: 'sun', kind: 'athkar', name: 'Athkar', area: 'faith', level: 2, slot: 'any', goal: 1 },
+  { id: 'swim', icon: 'wave', kind: 'weekly', name: 'Swim training', area: 'body', level: 2, slot: 'day', goal: 4, first: 1 },
+  { id: 'study', icon: 'cap', kind: 'study', name: 'Study', area: 'school', level: 2, slot: 'day', goal: 5, first: 1 },
+  { id: 'qiyam', icon: 'moon', kind: 'daily', name: 'Qiyam, 2 rakaat', area: 'faith', level: 3, slot: 'night', goal: 1 },
+  { id: 'read', icon: 'bulb', kind: 'read', name: 'Read a chapter', area: 'mind', level: 3, slot: 'night', goal: 1 },
+  { id: 'run', icon: 'bolt', kind: 'weekly', name: 'Run 5 km', area: 'body', level: 3, slot: 'day', goal: 2 },
+  { id: 'workout', icon: 'gym', kind: 'workout', name: 'Morning workout', area: 'body', level: 3, slot: 'morning', goal: 1 }
 ];
+const IDEAS = [ // one-tap habits to add
+  ['Sunnah prayers', 'faith', 'mosque'], ['Duha prayer', 'faith', 'sun'], ['Surah Al-Kahf', 'faith', 'book', 'weekly', 1], ['Fasting', 'faith', 'moon', 'weekly', 2], ['Sadaqah', 'faith', 'coin', 'weekly', 1], ['Dua', 'faith', 'heart'],
+  ['Gym', 'body', 'gym', 'weekly', 3], ['Stretch', 'body', 'leaf'], ['Drink water', 'body', 'drop'], ['Eat well', 'body', 'food'], ['Sleep before 12', 'body', 'bed'], ['Sleep hours', 'body', 'bed', 'number', 1, 'hours', 8], ['Weight', 'body', 'scale', 'number', 1, 'kg'],
+  ['No phone in bed', 'mind', 'phone'], ['Journal', 'mind', 'pen'], ['Family time', 'mind', 'people'], ['Learn something new', 'mind', 'bulb'], ['Homework done', 'school', 'pen'], ['Flashcards', 'school', 'cap'], ['Past paper', 'school', 'clock', 'weekly', 1]
+];
+const DASH = () => ['prayers', 'score', 'balance', 'list', 'trend', 'quran', 'exam'].map(t => ({ t, w: t === 'trend' ? 1 : 0 }));
 const KINDS = ['pray', 'zikr', 'quran', 'athkar', 'study', 'read', 'workout', 'daily', 'weekly', 'number'];
 const isWeekly = it => it.kind === 'weekly' || it.kind === 'study';
 const isTick = it => ['daily', 'weekly', 'workout'].includes(it.kind);
@@ -69,7 +80,7 @@ const KEY = 'tally-tracker-v1'; // kept from the first version so existing data 
 function blank() {
   const d = calendarDay(), start = d < '2027-01-01' ? '2027-01-01' : d;
   return { v: 2, created: d, backup: null, setup: false, place: null, adj: [0, 0, 0, 0, 0], week: 0, exam: null, subjects: [], english: true, snooze: null, timer: null, book: '',
-    quran: { page: 0, rounds: 0 }, items: BUILTIN.map(({ first, goal, ...b }) => ({ ...b, goals: [[start, goal]], start: first ? start : null, until: null, hidden: false })), log: {}, mode: {}, goals: [], notes: {} };
+    quran: { page: 0, rounds: 0 }, items: BUILTIN.map(({ first, goal, ...b }) => ({ ...b, goals: [[start, goal]], start: first ? start : null, until: null, gaps: [], hidden: false })), widgets: DASH(), phrases: ZIKR.map(([ar, en]) => ({ ar, en })), moves: [...MOVES], log: {}, mode: {}, goals: [], notes: {} };
 }
 // Rebuilds data field by field, so a damaged or edited backup can't break the app. Returns null if it isn't ours.
 function clean(d) {
@@ -79,6 +90,9 @@ function clean(d) {
   const okId = x => typeof x === 'string' && /^[\w-]{1,40}$/.test(x) && !ids.has(x) && !(x in {});
   const id = x => { if (!okId(x)) x = uid(); ids.add(x); return x; };
   out.created = key(d.created) || out.created; out.backup = key(d.backup);
+  const text = (a, n, max) => (Array.isArray(a) ? a : []).map(x => str(x, n).trim()).filter(Boolean).slice(0, max);
+  const ph = (Array.isArray(d.phrases) ? d.phrases : []).map(p => ({ ar: str(p?.ar, 200).trim(), en: str(p?.en, 80).trim() })).filter(p => p.ar || p.en).slice(0, 12), mv = text(d.moves, 60, 30);
+  if (ph.length) out.phrases = ph; if (mv.length) out.moves = mv;
   const old = d.v === 1, items = [];
   if (old) BUILTIN.forEach(b => ids.add(b.id));
   for (const i of d.items) {
@@ -86,7 +100,8 @@ function clean(d) {
     const kind = old ? i.type : i.kind, base = BUILTIN.find(b => b.id === i.id);
     if (!KINDS.includes(kind) || (!old && base && (base.kind !== kind || ids.has(i.id))) || (!base && !['daily', 'weekly', 'number'].includes(kind))) continue;
     const it = { id: id(i.id), kind, name: str(i.name, 60) || 'Untitled', area: pick(i.area, AREAS, /exercise|gym|run|swim|sport|walk|weight|sleep/i.test(i.name) ? 'body' : 'mind'),
-      level: int(i.level, 1, 3, 2), slot: pick(i.slot, SLOTS, 'any'), start: key(i.start), until: key(old ? i.archived : i.until), hidden: old ? !!i.archived : !!i.hidden };
+      level: int(i.level, 1, 3, 2), slot: pick(i.slot, SLOTS, 'any'), start: key(i.start), until: key(old ? i.archived : i.until), hidden: old ? !!i.archived : !!i.hidden,
+      icon: pick(i.icon, GLYPH, base?.icon || 'check'), gaps: (Array.isArray(i.gaps) ? i.gaps : []).filter(x => Array.isArray(x) && isKey(x[0]) && isKey(x[1])).map(x => [x[0], x[1]]) };
     const g = (Array.isArray(i.goals) ? i.goals : []).filter(x => Array.isArray(x) && isKey(x[0]) && num(x[1]) > 0).map(x => [x[0], int(x[1], 1, 1000, 1)]).sort((a, b) => a[0] < b[0] ? -1 : 1);
     it.goals = g.length ? g : [[it.start || out.created, old ? int(i.per, 1, 7, 1) : base?.goal || 1]];
     if (kind === 'number') { it.unit = str(i.unit, 12); it.target = num(i.target); it.aim = i.aim === 'most' ? 'most' : 'least'; }
@@ -96,7 +111,7 @@ function clean(d) {
       if (!isKey(k) || v === null || v === undefined) continue;
       const list = Array.isArray(v) ? v : [];
       if (kind === 'pray') log[k] = PRAYERS.map((_, n) => int(list[n], 0, 5, 0));
-      else if (kind === 'zikr') log[k] = ZIKR.map((_, n) => int(list[n], 0, 99999, 0));
+      else if (kind === 'zikr') log[k] = (list.length ? list.slice(0, 12) : out.phrases).map(n => int(n, 0, 99999, 0));
       else if (kind === 'quran') { const n = int(v, 0, 604, 0); if (n) log[k] = n; }
       else if (kind === 'athkar') { const o = {}; for (const w of ['m', 'e']) if (v[w] === 1) o[w] = 1; else if (Array.isArray(v[w])) o[w] = athkarSet(w).map((_, n) => int(v[w][n], 0, 100, 0)); log[k] = o; }
       else if (kind === 'study') { const a = list.filter(x => x && num(x.m) > 0).map(x => ({ s: str(x.s, 40), m: int(x.m, 1, 1440, 1) })); if (a.length) log[k] = a; }
@@ -109,6 +124,10 @@ function clean(d) {
   out.items = old ? [...out.items, ...items] : [...items, ...out.items.filter(b => !items.some(i => i.id === b.id))];
   for (const g of Array.isArray(d.goals) ? d.goals : []) if (g) out.goals.push({ id: id(g.id), name: str(g.name, 80) || 'Untitled', target: num(g.target) > 0 ? num(g.target) : null, unit: str(g.unit, 12), value: num(g.value) ?? 0 });
   for (const [k, v] of Object.entries(d.notes || {})) if (isKey(k) && typeof v === 'string' && v.trim()) out.notes[k] = v.slice(0, 10000);
+  if (Array.isArray(d.widgets)) {
+    const had = new Set(); out.widgets = [];
+    for (const w of d.widgets) if (w && Object.hasOwn(W, w.t) && (w.t !== 'habit' || out.items.some(i => i.id === w.h))) { const o = { t: w.t, w: w.w ? 1 : 0 }; if (w.t === 'habit') o.h = w.h; if (!had.has(wKey(o))) { had.add(wKey(o)); out.widgets.push(o); } }
+  }
   if (old) return out;
   for (const [k, v] of Object.entries(d.mode || {})) if (isKey(k) && ['low', 'pause'].includes(v)) out.mode[k] = v;
   const p = d.place, la = num(p?.lat), lo = num(p?.lon);
@@ -132,13 +151,15 @@ function load() {
   if (raw) try { localStorage.setItem(KEY + '-unreadable', raw); } catch { /* storage full */ }
   return blank();
 }
-let db = load();
+let db, before = null; // before: what Undo goes back to
 function save() {
+  if (before) { before = null; toastEl.classList.remove('show'); } // undoing now would also wipe this newer change
   try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
   catch { toast('Could not save. Your phone may be out of storage.'); return false; }
 }
 const logOf = id => db.log[id] ||= {};
 const item = id => db.items.find(i => i.id === id);
+const zlog = k => { const l = db.log.zikr?.[k] || []; return db.phrases.map((_, i) => l[i] || 0); };
 
 /* ---------- prayer times ---------- */
 const timeCache = new Map();
@@ -169,12 +190,12 @@ const prayerLog = k => db.log.pray?.[k] || [0, 0, 0, 0, 0];
 const prayed = s => s === P_ON || s === P_LATE || s === P_MADEUP;
 function owed() {
   const it = item('pray'), out = [];
-  if (it.start) for (let k = add(today, -1); k >= it.start; k = add(k, -1)) if (counted(it, k)) prayerLog(k).forEach((s, i) => { if (s === 0 || s === P_MISSED) out.push({ k, i, s }); });
+  if (it.start && !it.hidden) for (let k = add(today, -1); k >= it.start; k = add(k, -1)) if (counted(it, k)) prayerLog(k).forEach((s, i) => { if (s === 0 || s === P_MISSED) out.push({ k, i, s }); });
   return out;
 }
 
 /* ---------- scoring ---------- */
-const counted = (it, k) => !!it.start && it.start <= k && (!it.until || k < it.until);
+const counted = (it, k) => !!it.start && it.start <= k && (!it.until || k < it.until) && !it.gaps.some(g => g[0] <= k && k < g[1]);
 const goalAt = (it, k) => (it.goals.findLast(g => g[0] <= k) || it.goals[0])[1]; // changing a target never rewrites the past
 const low = k => db.mode[k] === 'low';
 const sessions = k => sum((db.log.study?.[k] || []).map(x => Math.max(Math.floor(x.m / 25), low(k) && x.m >= 10 ? 1 : 0)));
@@ -183,7 +204,7 @@ function done(it, k) {
   const l = db.log[it.id]?.[k], g = goalAt(it, k); if (l === undefined) return false;
   switch (it.kind) {
     case 'pray': return l.every(s => prayed(s) || s === P_EXCUSED);
-    case 'zikr': return low(k) ? sum(l) >= g : l.every(n => n >= g);
+    case 'zikr': return low(k) ? sum(l) >= g : (k === today ? zlog(k) : l).every(n => n >= g);
     case 'quran': return l >= (low(k) ? 1 : g);
     case 'athkar': { const m = athkarDone(l.m, 'm'), e = athkarDone(l.e, 'e'); return low(k) ? m || e : m && e; }
     case 'study': return sessions(k) > 0;
@@ -201,7 +222,7 @@ function dayScore(k) {
     const on = counted(it, k);
     if (it.kind === 'pray') prayerLog(k).forEach(s => { if (on && s !== P_EXCUSED) { need++; if (prayed(s)) got++; } });
     else if (on && !isWeekly(it) && it.level < 3) { if (db.mode[k] !== 'pause') { need++; if (done(it, k)) got++; } }
-    else if (done(it, k)) extra++;
+    else if (!it.hidden && done(it, k)) extra++;
   }
   return { need, got, extra, part: need ? got / need : null };
 }
@@ -210,10 +231,10 @@ function score(it) {
   const s = [], weekly = isWeekly(it), end = it.until ? add(it.until, -1) : today;
   if (it.start && it.start <= end) {
     if (weekly) for (let m = weekOf(it.start); m <= end; m = add(m, 7)) {
-      const last = add(m, 6), v = Math.min(1, weekCount(it, m) / weekGoal(it, m)), off = weekDays(m).filter(d => db.mode[d] === 'pause').length > 2;
+      const last = add(m, 6), v = Math.min(1, weekCount(it, m) / weekGoal(it, m)), off = weekDays(m).filter(d => db.mode[d] === 'pause' || !counted(it, d)).length > 2;
       if (v === 1 || (!off && m >= it.start && last < today && last <= end)) s.push(v);
     } else for (let k = it.start; k <= end; k = add(k, 1)) {
-      if (done(it, k)) s.push(1); else if (k !== today && (it.kind === 'pray' || db.mode[k] !== 'pause')) s.push(0);
+      if (done(it, k)) s.push(1); else if (k !== today && counted(it, k) && (it.kind === 'pray' || db.mode[k] !== 'pause')) s.push(0);
     }
   }
   let run = 0, best = 0;
@@ -222,10 +243,10 @@ function score(it) {
   return { pct: w.length ? Math.round(sum(w) / w.length * 100) : null, span: s.length >= N ? `last ${N} ${word}s` : 'so far', run, best, word };
 }
 const hit = (it, v) => it.target === null || (it.aim === 'most' ? v <= it.target : v >= it.target);
-const ranked = () => [1, 2, 3].flatMap(l => db.items.filter(i => i.level === l && !i.hidden)).sort((a, b) => (b.id === 'pray') - (a.id === 'pray'));
+const ranked = () => [1, 2, 3].flatMap(l => db.items.filter(i => i.level === l && !i.hidden));
 // Suggests one new habit every two weeks, and only if the current ones are going well.
 function nextUp() {
-  const it = ranked().find(i => !i.start || i.until); if (!it) return null;
+  const it = ranked().find(i => !i.start); if (!it) return null;
   const last = db.items.map(i => i.start).filter(Boolean).sort().pop() || today, days = [];
   for (let k = add(today, -14); k < today; k = add(k, 1)) { const p = dayScore(k).part; if (p !== null) days.push(p); }
   const pct = days.length ? Math.round(sum(days) / days.length * 100) : null, due = add(last, 14);
@@ -240,162 +261,271 @@ function studyNext() {
   return w.sort((a, b) => a.need - b.need);
 }
 
-/* ---------- screens ---------- */
-let today = appDay(), tab = 'now', sel = today, cell = null, wk = today, sheet = null, showAll = false;
-const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-
-function tallyMarks(n, per) {
-  const c = Math.min(10, Math.max(n, per)); let x = 4, h = '';
-  for (let i = 0; i < c; i++) {
-    const k = i < n ? 'on' : 'off';
-    if (i % 5 === 4) { h += `<path class="${k}" d="M${x - 36} 23L${x - 2} 7"/>`; x += 6; } else { h += `<path class="${k}" d="M${x} 4V26"/>`; x += 8; }
+/* ---------- motion ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const move = (el, frames, ms = 260, easing = 'cubic-bezier(.2,.8,.25,1)', o = {}) => calm.matches || !el.animate ? null : el.animate(frames, { duration: ms, easing, ...o });
+const R = 15.9155; // a ring of this radius has a circumference of 100, so a percentage is a length
+const seen = new Map(); // last drawn value of each ring, bar and number, so the next drawing can move from there
+const ring = (v, key, color = 'var(--green)', w = 4) => `<svg class="ring" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="${R}" stroke-width="${w}"/><circle class="v" data-k="r:${key}" data-v="${within(v, 0, 1) * 100}" cx="19" cy="19" r="${R}" stroke-width="${w}" stroke-dasharray="${within(v, 0, 1) * 100} 100" style="stroke:${color}${v > 0 ? '' : ';opacity:0'}"/></svg>`;
+const bar = (v, key, color = 'var(--green)') => `<span class="bar"><b data-k="b:${key}" data-v="${within(v, 0, 1) * 100}" style="width:${within(v, 0, 1) * 100}%;background:${color}"></b></span>`;
+const roll = (n, key, end = '') => `<span data-k="n:${key}" data-v="${n}" data-end="${end}">${nice(n)}${end}</span>`;
+function settle(root) {
+  for (const el of root.querySelectorAll('[data-k]')) {
+    const k = el.dataset.k, to = +el.dataset.v, from = seen.get(k) ?? 0; seen.set(k, to);
+    if (from === to || calm.matches) continue;
+    if (k[0] === 'r') move(el, [{ strokeDasharray: `${from} 100`, opacity: 1 }, { strokeDasharray: `${to} 100`, opacity: to ? 1 : 0 }], 600);
+    else if (k[0] === 'b') move(el, [{ width: from + '%' }, { width: to + '%' }], 600);
+    else { const t0 = performance.now(), step = t => { const p = Math.min(1, (t - t0) / 500); el.textContent = nice(Math.round(from + (to - from) * (1 - (1 - p) ** 3))) + el.dataset.end; if (p < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   }
-  return `<svg class="tally" viewBox="0 0 ${x} 30" width="${x}" aria-hidden="true">${h}</svg>`;
 }
-const check = (on, act, id, label, icon = TICK) => `<button class="check" data-act="${act}" data-id="${id}" aria-pressed="${on}" aria-label="${label}"><span>${on ? TICK : icon}</span></button>`;
-
-function row(it) {
-  const on = done(it, sel), l = db.log[it.id]?.[sel], g = goalAt(it, sel), small = low(sel), name = esc(it.name); let sub = '', right = '', act = 'toggle', icon = TICK, body = 'detail', bar = null;
-  if (it.kind === 'zikr') { const n = sum(l || [0]), all = small ? g : g * 5; act = body = 'zikr'; icon = PLAY; sub = `${nice(n)} of ${nice(all)}`; bar = n / all; }
-  else if (it.kind === 'quran') { const n = l || 0, t = small ? 1 : g; act = 'page'; body = 'quran'; icon = PLUS; sub = `${n} of ${plural(t, 'page')} · ${db.quran.page ? `at page ${db.quran.page}, ${esc(surah(db.quran.page))}` : 'from the beginning'}`; bar = n / t; }
-  else if (it.kind === 'athkar') { const m = athkarDone(l?.m, 'm'), e = athkarDone(l?.e, 'e'); act = body = 'athkar'; icon = PLAY; sub = `Morning ${m ? 'done' : 'to read'} · Evening ${e ? 'done' : 'to read'}`; }
-  else if (it.kind === 'study') { const n = weekCount(it, sel); act = body = 'study'; icon = PLAY; right = tallyMarks(n, weekGoal(it, sel)); const next = studyNext()[0]; sub = `${n} of ${weekGoal(it, sel)} sessions this week${next && !on ? ` · next: ${esc(next.s.name)}` : ''}`; }
-  else if (it.kind === 'read') { act = body = 'read'; icon = PLUS; sub = db.book ? esc(db.book) : 'Plus one line on what you learned'; }
-  else if (it.kind === 'workout') { body = 'workout'; sub = '10-minute routine, tap to start'; }
-  else if (it.kind === 'number') { act = 'num'; icon = PLUS; if (l !== undefined) right = `<span class="value">${unit(l, it.unit)}</span>`; sub = it.target !== null ? `Target: at ${it.aim} ${unit(it.target, it.unit)}` : 'Tap + to log a number'; }
-  else if (isWeekly(it)) { const n = weekCount(it, sel), t = weekGoal(it, sel); right = tallyMarks(n, t); sub = `${n} of ${t} this week${n >= t ? ' · target met' : ''}`; }
-  else if (it.id === 'qiyam' && times(sel)) sub = `Last third of the night starts ${clock(times(sel).third)}`;
-  else { const s = score(it); sub = s.pct === null ? SLOTS[it.slot] : `${s.pct}% ${s.span}`; if (s.run > 1) sub += ` · ${s.run}-day streak`; }
-  return `<div class="row">${check(on, act, it.id, name, icon)}<button class="body" data-act="${body}" data-id="${it.id}"><span class="name">${name}</span><span class="soft">${sub}</span>${bar !== null && !on ? `<span class="bar"><b style="width:${Math.min(100, bar * 100)}%"></b></span>` : ''}</button>${right}</div>`;
-}
-const group = (title, items) => items.length ? `<h2>${title}</h2><div class="list">${items.map(row).join('')}</div>` : '';
-
-function hero() {
-  const t = times(sel), log = prayerLog(sel), n = Date.now(), live = sel === today; let title, line, cur = -1;
-  if (!t) { title = 'Prayers'; line = 'Choose your city to see prayer times'; }
-  else if (!live) { title = 'Prayers'; line = `${log.filter(prayed).length} of 5 prayed`; }
-  else {
-    cur = t.p.findLastIndex(x => x <= n);
-    const open = cur >= 0 && n < t.ends[cur], next = cur + 1;
-    if (open && !log[cur]) { title = `Time for ${prayerName(cur, sel)}`; line = `Ends in ${wait(t.ends[cur] - n)}, at ${clock(t.ends[cur])}`; }
-    else if (next < 5) { title = `${prayerName(next, sel)} in ${wait(t.p[next] - n)}`; line = cur >= 0 && log[cur] ? `${prayerName(cur, sel)}: ${P_WORD[log[cur]].toLowerCase()}` : 'Next prayer'; }
-    else { title = `Fajr in ${wait(t.next - n)}`; line = log.every(prayed) ? 'All five prayed today' : 'Next prayer'; }
-    if (!open) cur = -1;
+const spots = root => new Map([...root.querySelectorAll('[data-flip]')].map(e => [e.dataset.flip, e.getBoundingClientRect()]));
+function glide(root, old) { // slide everything that changed place, and pop in what is new
+  if (calm.matches) return;
+  for (const e of root.querySelectorAll('[data-flip]')) {
+    const a = old.get(e.dataset.flip), b = e.getBoundingClientRect();
+    if (!a) move(e, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], 240);
+    else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1) move(e, [{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], 340);
   }
-  return `<section class="hero ${live ? period() : 'plain-hero'}"><p class="big">${title}</p><p class="line">${line}</p><div class="five">${PRAYERS.map((_, i) => {
-    const s = log[i], name = prayerName(i, sel);
-    return `<button data-act="pray" data-id="${i}" class="s${s} ${i === cur ? 'cur' : ''}" aria-label="${name}${t ? ', ' + clock(t.p[i]) : ''}: ${P_WORD[s]}"><span>${prayed(s) ? TICK : s === P_MISSED ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>' : s === P_EXCUSED ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>' : ''}</span><b>${name}</b><small>${s > 1 ? P_WORD[s] : t ? clock(t.p[i]).replace(/\s?[^\d\s:.]+$/, '') : ''}</small></button>`;
-  }).join('')}</div></section>`;
 }
-function banners() {
-  let h = '';
-  if (!standalone) h += `<div class="banner"><strong>Install before you start.</strong> In Safari, tap Share, then Add to Home Screen. The installed app keeps its own data, so anything you enter here won't carry over.</div>`;
-  if (!db.setup) h += `<div class="banner"><strong>Set up takes a minute.</strong> Your city for prayer times, your subjects and your exam date.<br><button data-act="setup">Set up now</button></div>`;
-  if (db.timer) h += `<div class="banner"><strong>Study timer:</strong> ${Date.now() < db.timer.at + db.timer.m * 6e4 ? `${wait(db.timer.at + db.timer.m * 6e4 - Date.now())} left` : 'finished'}<br><button data-act="study">Open timer</button></div>`;
-  const nx = nextUp();
-  if (nx?.ready) h += `<div class="banner"><strong>You kept ${nx.pct}% over two weeks.</strong> Ready to start counting ${esc(nx.it.name)}?<br><button data-act="begin" data-id="${nx.it.id}">Start it</button> &emsp; <button data-act="snooze">Ask me in a week</button></div>`;
-  const since = db.backup || db.created;
-  if (gap(since, today) >= 14 && Object.values(db.log).some(l => Object.keys(l).length))
-    h += `<div class="banner">${db.backup ? `Your last backup was ${fmt(since)}.` : 'You have no backup yet.'} Your data exists only on this phone.<br><button data-act="backup">Back up now</button></div>`;
-  return h;
+function burst(r, n = 10, color = 'var(--green)') {
+  if (calm.matches || !r) return;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'), a = i / n * 6.283, d = 20 + (i % 3) * 9 + n; s.className = 'spark';
+    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${i % 3 ? color : 'var(--mark)'}`;
+    document.body.append(s);
+    s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d}px)) scale(0)`, opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => s.remove();
+  }
 }
-function viewNow() {
-  const live = sel === today, s = dayScore(sel), mode = db.mode[sel], items = ranked().filter(i => i.kind !== 'pray'), mine = items.filter(i => i.start && !i.until), later = items.filter(i => !i.start || i.until);
-  const due = mine.filter(i => !done(i, sel)), finished = items.filter(i => done(i, sel)), p = period(), l = db.log.athkar?.[sel];
-  const fits = i => {
-    if (i.kind === 'athkar') return (p === 'morning' && !athkarDone(l?.m, 'm')) || (['evening', 'night'].includes(p) && !athkarDone(l?.e, 'e'));
-    if (isWeekly(i) && weekCount(i, sel) >= weekGoal(i, sel)) return false;
-    return i.slot === 'any' || i.slot === p;
+// Drag to reorder inside a container whose children can move. Arrow keys on the handle do the same.
+let dragging = false;
+function sortable(box, onDrop) {
+  // Moves the neighbours around the item, never the item itself: taking it out of the page would end the touch.
+  const step = (el, to, before) => {
+    const old = spots(box), a = []; for (let c = before ? to : el.nextElementSibling; c && c !== el; c = c.nextElementSibling) { a.push(c); if (!before && c === to) break; }
+    before ? el.after(...a) : el.before(...a); return old;
   };
-  const optional = later.filter(i => !done(i, sel));
-  let h = `<div class="top"><div><h1>${live ? 'Now' : fmt(sel, { weekday: 'long' })}</h1><p class="soft">${fmt(sel, LONG)}${s.need ? ` · ${s.got} of ${s.need} done` : ''}${s.extra ? `, ${s.extra} extra` : ''}</p></div><button class="icon" data-act="settings" aria-label="Settings and backup">${ICON.gear}</button></div>`;
-  if (!live) h += `<button class="btn quiet" style="margin-bottom:14px" data-act="today">Back to today</button>`; else h += banners();
-  h += hero();
-  const o = live ? owed().length : 0;
-  if (o) h += `<button class="btn quiet owed" data-act="owed">${plural(o, 'prayer')} to check or make up</button>`;
-  if (mode === 'pause') h += `<div class="empty" style="margin-top:20px"><p><strong>This day is paused.</strong></p><p class="soft">Apart from prayers, nothing counts as missed. You can still tick things off below.</p></div>`;
-  if (mode === 'low') h += `<p class="soft" style="margin-top:18px"><strong>Low-energy day.</strong> The small versions count in full. Everything else can wait.</p>`;
-  if (!live || mode === 'pause') h += group('This day', due);
-  else {
-    let now = due.filter(fits); if (mode === 'low') now = due.filter(i => i.level < 3 && ['zikr', 'quran', 'athkar', 'study'].includes(i.kind));
-    now = now.slice(0, 4); const rest = due.filter(i => !now.includes(i));
-    h += now.length ? group(mode === 'low' ? 'Just these' : 'Good for now', now) : due.length ? '' : `<div class="empty" style="margin-top:20px"><p><strong>Everything is done for today.</strong></p><p class="soft">Anything more is extra.</p></div>`;
-    if (mode !== 'low') h += group(now.length ? 'Later today' : 'Still open', rest);
-  }
-  h += group('Done', finished);
-  if (optional.length) h += `<details ${showAll ? 'open' : ''} id="opt"><summary>Not started yet, tick if you like (${optional.length})</summary><p class="soft" style="margin:0 0 10px">These count as extra until you start them.</p><div class="list">${optional.map(row).join('')}</div></details>`;
-  if (mine[0]?.start > sel) h += `<p class="soft" style="margin-top:14px">Counting starts ${fmt(mine[0].start, SHORT)}. Anything you do before then is extra.</p>`;
-  return h + `<h2>Kind of day</h2><div class="seg">${[['', 'Normal'], ['low', 'Low energy'], ['pause', 'Paused']].map(([k, t]) => `<button data-act="mode" data-id="${k}" aria-pressed="${(mode || '') === k}">${t}</button>`).join('')}</div>
-  <h2><label for="note">Note</label></h2><textarea class="note" id="note" maxlength="10000" placeholder="Anything worth remembering about this day">${esc(db.notes[sel])}</textarea>`;
+  box.addEventListener('keydown', e => {
+    const h = e.target.closest('[data-grip]'); if (!h) return;
+    const dir = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!dir) return;
+    e.preventDefault(); const el = [...box.children].find(c => c.contains(h)), to = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+    if (!to || (dir < 0 && !to.previousElementSibling && to.dataset.fixed)) return;
+    const old = step(el, to, dir < 0); glide(box, old); h.focus(); onDrop();
+  });
+  box.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-grip]'); if (!h || dragging) return;
+    e.preventDefault(); const el = [...box.children].find(c => c.contains(h)), r = el.getBoundingClientRect(), gx = e.clientX - r.left, gy = e.clientY - r.top; let last = null, x = e.clientX, y = e.clientY, raf = 0;
+    dragging = true; el.classList.add('drag'); try { h.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    const place = () => {
+      const b = box.getBoundingClientRect(); el.style.transform = `translate(${x - gx - b.left - el.offsetLeft}px,${y - gy - b.top - el.offsetTop}px) scale(1.03)`;
+      const px = x - b.left, py = y - b.top, hit = [...box.children].find(c => c !== el && px >= c.offsetLeft && px <= c.offsetLeft + c.offsetWidth && py >= c.offsetTop && py <= c.offsetTop + c.offsetHeight);
+      if (!hit) last = null;
+      else if (hit !== last) {
+        last = hit; const before = [...box.children].indexOf(hit) < [...box.children].indexOf(el); if (before && hit.dataset.fixed && !hit.previousElementSibling) return;
+        const old = step(el, hit, before); old.delete(el.dataset.flip); for (const c of box.children) if (c !== el && c.dataset.flip) { const a = old.get(c.dataset.flip), n = c.getBoundingClientRect(); if (a && (a.left !== n.left || a.top !== n.top)) move(c, [{ transform: `translate(${a.left - n.left}px,${a.top - n.top}px)` }, { transform: 'none' }], 220); }
+        el.style.transform = `translate(${x - gx - b.left - el.offsetLeft}px,${y - gy - b.top - el.offsetTop}px) scale(1.03)`;
+      }
+    };
+    const edge = () => { const v = y < 90 ? -8 : y > innerHeight - 110 ? 8 : 0; if (v) { scrollBy(0, v); place(); } raf = requestAnimationFrame(edge); };
+    const go = ev => { x = ev.clientX; y = ev.clientY; place(); };
+    const end = () => {
+      cancelAnimationFrame(raf); h.removeEventListener('pointermove', go); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end);
+      const from = el.style.transform; el.style.transform = ''; el.classList.remove('drag'); move(el, [{ transform: from }, { transform: 'none' }], 220); dragging = false; onDrop();
+    };
+    h.addEventListener('pointermove', go); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end); raf = requestAnimationFrame(edge);
+  });
 }
-function viewWeek() {
-  const ds = weekDays(wk), live = weekOf(wk) === weekOf(today), items = ranked().filter(i => ds.some(d => counted(i, d)));
-  // Progress towards the full week's target, so the bars fill as the week goes on.
-  const prog = it => { if (isWeekly(it)) return Math.min(1, weekCount(it, wk) / weekGoal(it, wk)); const on = ds.filter(d => counted(it, d)); return it.kind === 'pray' ? sum(on.map(d => prayerLog(d).filter(s => prayed(s) || s === P_EXCUSED).length)) / on.length / 5 : on.filter(d => done(it, d)).length / on.length; };
-  const p = ds.flatMap(d => counted(item('pray'), d) ? prayerLog(d) : []);
-  const bars = Object.entries(AREAS).map(([a, n]) => { const g = items.filter(i => i.area === a), v = g.length ? Math.round(sum(g.map(prog)) / g.length * 100) : null; return `<div><span>${n}</span><span class="bar"><b style="width:${v || 0}%"></b></span><strong>${v === null ? '–' : v + '%'}</strong></div>`; }).join('');
-  const cells = it => ds.map(d => { const on = d <= today, v = it.kind === 'pray' ? prayerLog(d).filter(prayed).length / 5 : done(it, d) ? 1 : 0; return `<i class="${!on ? 'f' : v === 1 ? 'c3' : v >= .5 ? 'c2' : v ? 'c1' : 'c0'}"></i>`; }).join('');
-  return `<div class="top"><div><h1>${live ? 'This week' : 'Week'}</h1><p class="soft">${fmt(ds[0])} to ${fmt(ds[6])}</p></div><div style="display:flex"><button class="icon" data-act="wk" data-id="-7" aria-label="Previous week">${ICON.left}</button><button class="icon" data-act="wk" data-id="7" aria-label="Next week" ${live ? 'disabled' : ''}>${ICON.right}</button></div></div>
-  <div class="balance">${bars}</div><p class="soft">Share of the full week's targets done${live ? ' so far' : ''}.</p>
-  <h2>Day by day</h2><div class="list wk"><div class="wkrow head"><span></span>${ds.map(d => `<button data-act="open" data-id="${d}" ${d > today ? 'disabled' : ''} class="${d === today ? 'now' : ''}" aria-label="Open ${fmt(d, LONG)}"><small>${fmt(d, { weekday: 'narrow' })}</small>${+d.slice(8)}</button>`).join('')}</div>
-  ${ranked().filter(i => items.includes(i) || ds.some(d => done(i, d))).map(it => `<div class="wkrow"><button data-act="detail" data-id="${it.id}"><span class="name">${esc(it.name)}</span><span class="soft">${it.kind === 'pray' ? `${p.filter(prayed).length} prayed, ${p.filter(s => s === P_ON).length} on time` : isWeekly(it) ? `${weekCount(it, wk)} of ${weekGoal(it, wk)}` : items.includes(it) ? plural(ds.filter(d => done(it, d)).length, 'day') : 'Extra'}</span></button>${cells(it)}</div>`).join('')}</div>
-  <p class="soft" style="margin-top:10px">Tap a date to fill in that day, or a name to see its history.</p>`;
+
+/* ---------- screens ---------- */
+let today, sel, wk, tab = 'home', cell = null, sheet = null, editing = false, showDone = false, view = 'week';
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const tint = it => `var(--${it.area})`;
+const chip = (icon, area) => `<span class="ic" style="--c:var(--${area})">${svg(GLYPH[icon] || GLYPH.check)}</span>`;
+const isOn = it => !!it.start && !it.until;
+const shown = () => ranked().filter(i => i.kind !== 'pray');
+
+// How far along an item is on a day, from 0 to 1, and one short line about it.
+function progress(it, k) {
+  const l = db.log[it.id]?.[k], g = goalAt(it, k), small = low(k), ok = done(it, k); let p = ok ? 1 : 0, sub = '';
+  if (it.kind === 'zikr') { const n = sum(l || [0]), all = small ? g : g * db.phrases.length; p = ok ? 1 : Math.min(.99, n / all); sub = `${nice(n)} of ${nice(all)}`; }
+  else if (it.kind === 'quran') { const t = small ? 1 : g; p = (l || 0) / t; sub = `${l || 0} of ${plural(t, 'page')}${db.quran.page ? ` · p. ${db.quran.page}` : ''}`; }
+  else if (it.kind === 'athkar') { const m = athkarDone(l?.m, 'm'), e = athkarDone(l?.e, 'e'); p = ok ? 1 : (m + e) / 2; sub = m && e ? 'Morning and evening' : m ? 'Evening left' : e ? 'Morning left' : 'Morning and evening'; }
+  else if (it.kind === 'study') { const nx = studyNext()[0]; sub = `${weekCount(it, k)} of ${weekGoal(it, k)} this week${nx && !ok ? ` · ${esc(nx.s.name)}` : ''}`; }
+  else if (it.kind === 'read') sub = db.book ? esc(db.book) : plural(g, 'chapter');
+  else if (it.kind === 'number') sub = l !== undefined ? unit(l, it.unit) : it.target !== null ? `Aim: ${it.aim === 'most' ? 'up to' : 'at least'} ${unit(it.target, it.unit)}` : 'Tap to log';
+  else if (isWeekly(it)) sub = `${weekCount(it, k)} of ${weekGoal(it, k)} this week`;
+  else if (it.id === 'qiyam' && times(k)) sub = `Last third from ${clock(times(k).third)}`;
+  else { const s = score(it); sub = s.run > 1 ? `${s.run}-day streak` : SLOTS[it.slot]; }
+  return { p: Math.min(1, p), sub, ok };
 }
-function viewYear() {
+const fits = (i, p) => {
+  if (i.kind === 'athkar') { const l = db.log.athkar?.[sel]; return (p === 'morning' && !athkarDone(l?.m, 'm')) || (['evening', 'night'].includes(p) && !athkarDone(l?.e, 'e')); }
+  return !(isWeekly(i) && weekCount(i, sel) >= weekGoal(i, sel)) && (i.slot === 'any' || i.slot === p);
+};
+const tickBtn = (it, s) => `<button class="tick" data-act="tick" data-id="${it.id}" aria-pressed="${s.ok}" aria-label="${s.ok ? 'Clear' : 'Complete'} ${esc(it.name)}" style="--c:${tint(it)}">${ring(s.p, `${sel}:${it.id}`, tint(it), 3.5)}${s.ok ? TICK : ''}</button>`;
+const row = it => { const s = progress(it, sel); return `<div class="row ${s.ok ? 'ok' : ''}" data-flip="row:${it.id}"><button class="main" data-act="use" data-id="${it.id}">${chip(it.icon, it.area)}<span class="tx"><b>${esc(it.name)}</b><small>${s.sub}</small></span></button>${tickBtn(it, s)}</div>`; };
+
+/* widgets: each has a name, a description, the sizes it comes in (s = half width, w = full width) and a drawing function */
+const head = (t, right = '') => `<div class="wh"><h3>${t}</h3>${right}</div>`;
+const W = {
+  prayers: { n: 'Prayers', d: 'All five, with times and a countdown', z: 'w', f: () => {
+    const t = times(sel), log = prayerLog(sel), n = Date.now(), live = sel === today; let title = `${log.filter(prayed).length} of 5 prayed`, line = '', cur = -1;
+    if (!t) line = 'Choose your city to see times';
+    else if (live) {
+      cur = t.p.findLastIndex(x => x <= n); const next = cur + 1, openNow = cur >= 0 && n < t.ends[cur];
+      if (openNow && !log[cur]) { title = `Time for ${prayerName(cur, sel)}`; line = `${wait(t.ends[cur] - n)} left`; }
+      else { title = next < 5 ? `${prayerName(next, sel)} in ${wait(t.p[next] - n)}` : `Fajr in ${wait(t.next - n)}`; line = `${log.filter(prayed).length} of 5 prayed`; }
+      if (!openNow) cur = -1;
+    }
+    const o = live ? owed().length : 0;
+    return `<div class="pr ${live && t ? period() : 'plain'}"><div class="prh"><b>${title}</b><span>${line}</span></div><div class="five">${PRAYERS.map((_, i) => {
+      const s = log[i], nm = prayerName(i, sel);
+      return `<button data-act="pray" data-id="${i}" class="s${s} ${i === cur && !s ? 'cur' : ''}" aria-label="${nm}${t ? ', ' + clock(t.p[i]) : ''}: ${P_WORD[s]}"><span>${prayed(s) ? TICK : s === P_MISSED ? svg('<path d="M7 7l10 10M17 7L7 17"/>') : s === P_EXCUSED ? svg('<path d="M6 12h12"/>') : ''}</span><b>${nm}</b><small>${s > 1 ? P_WORD[s] : t ? clock(t.p[i]).replace(/\s?[^\d\s:.]+$/, '') : ''}</small></button>`;
+    }).join('')}</div>${o ? `<button class="prf" data-act="owed">${plural(o, 'past prayer')} to check</button>` : ''}</div>`; } },
+  list: { n: 'Habits', d: 'Today\'s checklist', z: 'w', f: () => {
+    const all = shown(), live = sel === today, p = period(), mode = db.mode[sel]; let mine = all.filter(i => isOn(i) || counted(i, sel));
+    if (mode === 'low') mine = mine.filter(i => done(i, sel) || (i.level < 3 && ['zikr', 'quran', 'athkar', 'study'].includes(i.kind)));
+    const extra = all.filter(i => !mine.includes(i) && done(i, sel)), due = mine.filter(i => !done(i, sel)), fin = [...mine.filter(i => done(i, sel)), ...extra];
+    const order = live ? [...due.filter(i => fits(i, p)), ...due.filter(i => !fits(i, p))] : due;
+    const m = `<button class="pill" data-act="kind">${{ low: 'Low energy', pause: 'Paused' }[mode] || 'Normal day'}</button>`;
+    return head('Habits', m) + (order.length ? order.map(row).join('') : `<p class="none">${fin.length ? 'All done. Anything more is a bonus.' : 'No habits yet.'}</p>`)
+      + (fin.length ? `<button class="fold" data-act="fold" aria-expanded="${showDone}">${fin.length} done ${ICON.down}</button>${showDone ? fin.map(row).join('') : ''}` : '')
+      + `<button class="fold add" data-act="gallery">${ICON.plus} Add a habit</button>`; } },
+  score: { n: 'Today', d: 'How much of the day is done', z: 's', f: () => { const s = dayScore(sel), v = s.part ?? 0; return `<button class="fill mid" data-act="kind" aria-label="${s.got} of ${s.need} done"><span class="big">${ring(v, `score`)}<b>${roll(Math.round(v * 100), 'score', '%')}</b></span><span class="cap">${s.need ? `${s.got} of ${s.need} done` : 'Not counted yet'}${s.extra ? ` · ${s.extra} bonus` : ''}</span></button>`; } },
+  balance: { n: 'Balance', d: 'This week across faith, body, mind and school', z: 'sw', f: () => `<button class="fill" data-act="tab" data-id="stats">${head('This week')}<span class="bal">${areas(today).map(a => `<span>${a.n}</span>${bar(a.v || 0, 'bal:' + a.k, `var(--${a.k})`)}<em>${a.v === null ? '–' : Math.round(a.v * 100)}</em>`).join('')}</span></button>` },
+  next: { n: 'Next prayer', d: 'Countdown to the next one', z: 's', f: () => { const t = times(today), n = Date.now(); if (!t) return none('Choose your city', 'setup'); const i = t.p.findIndex(x => x > n), at = i < 0 ? t.next : t.p[i], from = i < 0 ? t.p[4] : i ? t.p[i - 1] : t.p[0] - 6e7; return `<div class="fill mid"><span class="big">${ring((n - from) / (at - from), 'next', 'var(--faith)')}<b class="sm">${wait(at - n)}</b></span><span class="cap">${prayerName(i < 0 ? 0 : i, i < 0 ? add(today, 1) : today)} at ${clock(at)}</span></div>`; } },
+  zikr: { n: 'Zikr counter', d: 'Count straight from the dashboard', z: 's', needs: 'zikr', f: () => { const it = item('zikr'), l = zlog(sel), g = goalAt(it, sel), i = Math.max(0, l.findIndex(n => n < g)); return `<button class="fill mid" data-act="ztile" aria-label="Count ${esc(db.phrases[i].en || db.phrases[i].ar)}"><span class="big">${ring(l[i] / g, 'ztile' + i, 'var(--faith)')}<b>${l[i]}</b></span><span class="cap" lang="ar" dir="auto">${esc(db.phrases[i].ar || db.phrases[i].en)}</span></button>`; } },
+  quran: { n: 'Quran', d: 'Your page and how far you are', z: 'sw', needs: 'quran', f: () => { const q = db.quran, l = db.log.quran?.[sel] || 0, g = low(sel) ? 1 : goalAt(item('quran'), sel); return `<button class="fill" data-act="quran">${head('Quran')}<span class="num">${q.page}<small> / ${PAGES}</small></span>${bar(q.page / PAGES, 'q', 'var(--faith)')}<span class="cap">${esc(surah(q.page + 1))}</span></button><button class="mini" data-act="addpage" aria-label="Read one page">${l}/${g} ${ICON.plus}</button>`; } },
+  athkar: { n: 'Athkar', d: 'Open morning or evening athkar', z: 's', needs: 'athkar', f: () => { const l = db.log.athkar?.[sel] || {}; return head('Athkar') + [['m', 'Morning', 'sun'], ['e', 'Evening', 'moon']].map(([k, n, ic]) => `<button class="line" data-act="athopen" data-id="${k}">${svg(GLYPH[ic])}<span>${n}</span>${athkarDone(l[k], k) ? `<i class="yes">${TICK}</i>` : ICON.right}</button>`).join(''); } },
+  study: { n: 'Study timer', d: 'Start 25 minutes on the subject that needs it', z: 's', needs: 'study', f: () => { const nx = studyNext()[0], it = item('study'), n = weekCount(it, sel), g = weekGoal(it, sel); return `<button class="fill" data-act="study">${head('Study')}<span class="num">${n}<small> / ${g}</small></span>${bar(n / g, 'st', 'var(--school)')}<span class="cap">${nx ? esc(nx.s.name) : 'Sessions this week'}</span></button><button class="mini" data-act="quick" aria-label="Start 25 minutes">${db.timer ? 'Timer' : '25m'} ${svg('<path d="M8 5l11 7-11 7z"/>')}</button>`; } },
+  trend: { n: 'Last days', d: 'Bars for your last days. Tap one to open it', z: 'sw', f: w => { const n = w ? 14 : 7, ds = Array.from({ length: n }, (_, i) => add(today, i - n + 1)), v = ds.map(d => dayScore(d).part), c = v.filter(x => x !== null); return head(`Last ${n} days`, `<em>${c.length ? Math.round(sum(c) / c.length * 100) + '%' : ''}</em>`) + `<div class="bars">${ds.map((d, i) => `<button data-act="open" data-id="${d}" class="${d === sel ? 'now' : ''}" aria-label="${fmt(d, LONG)}: ${v[i] === null ? 'not counted' : Math.round(v[i] * 100) + '%'}"><span><i style="height:${Math.max(4, (v[i] || 0) * 100)}%;animation-delay:${i * 18}ms" class="${v[i] ? '' : 'nil'}"></i></span><small>${+d.slice(8)}</small></button>`).join('')}</div>`; } },
+  week: { n: 'Week grid', d: 'Every habit, day by day', z: 'w', f: () => head('This week') + weekGrid(today) },
+  year: { n: 'Year', d: 'The whole year filling in', z: 'w', f: () => yearGrid(false) },
+  streak: { n: 'Best streak', d: 'Your longest streak right now', z: 's', f: () => { const b = ranked().filter(isOn).map(i => ({ i, s: score(i) })).sort((a, b) => b.s.run - a.s.run)[0]; return b?.s.run ? `<button class="fill" data-act="detail" data-id="${b.i.id}">${head('Streak')}<span class="num">${roll(b.s.run, 'streak')}<small> ${b.s.word}${b.s.run === 1 ? '' : 's'}</small></span><span class="cap">${esc(b.i.name)}</span></button>` : head('Streak') + '<p class="cap">Starts with your first full day</p>'; } },
+  exam: { n: 'Exam countdown', d: 'Days until your first exam', z: 's', f: () => { const d = db.exam ? gap(today, db.exam) : -1; return d < 0 ? none('Set your exam date', 'setup') : `<button class="fill" data-act="setup">${head('Exams')}<span class="num">${roll(d, 'exam')}<small> ${d === 1 ? 'day' : 'days'}</small></span><span class="cap">${fmt(db.exam, SHORT)}</span></button>`; } },
+  goals: { n: 'Goals', d: 'One-off goals and their progress', z: 'w', f: () => head('Goals', '<button class="pill" data-act="goal">Add</button>') + goalRows() },
+  note: { n: 'Note', d: 'A line about the day', z: 'w', f: () => `${head('<label for="note">Note</label>')}<textarea id="note" rows="2" maxlength="10000" placeholder="Anything worth remembering">${esc(db.notes[sel])}</textarea>` },
+  habit: { n: 'Habit', z: 'sw', f: (w, it) => {
+    const s = progress(it, sel), n = w ? 14 : 7, ds = Array.from({ length: n }, (_, i) => add(today, i - n + 1));
+    return `<button class="fill" data-act="use" data-id="${it.id}"><span class="hn">${chip(it.icon, it.area)}<b>${esc(it.name)}</b></span><span class="cap">${s.sub}</span><span class="dots" style="--c:${tint(it)}">${ds.map(d => `<i class="${done(it, d) ? 'y' : ''}"></i>`).join('')}</span></button><span class="corner">${tickBtn(it, s)}</span>`; } }
+};
+const none = (t, act) => `<button class="fill mid" data-act="${act}"><span class="cap">${t}</span></button>`;
+const wKey = w => w.t + (w.h ? ':' + w.h : '');
+const usable = w => { const need = w.t === 'habit' ? w.h : W[w.t].needs; return w.t === 'prayers' ? !item('pray').hidden : !need || (item(need) && !item(need).hidden); };
+function tile(w) {
+  const d = W[w.t], wide = d.z === 'w' || (w.w && d.z !== 's'), it = w.h && item(w.h), name = it ? esc(it.name) : d.n, k = wKey(w);
+  return `<section class="w ${wide ? 'wide' : ''} t-${w.t}" data-flip="w:${k}" data-key="${k}" aria-label="${name}"><div class="in" ${editing ? 'inert' : ''}>${d.f(wide, it)}</div>${editing ? `<button class="wx" data-act="wdel" data-id="${k}" aria-label="Remove ${name}">${svg('<path d="M6 12h12"/>')}</button><button class="wg" data-grip aria-label="Move ${name}. Drag, or use the arrow keys">${ICON.grip}</button>${d.z === 'sw' ? `<button class="wz" data-act="wsize" data-id="${k}" aria-label="Make ${name} ${wide ? 'smaller' : 'wider'}">${svg(wide ? '<path d="M4 12h6M7 9l3 3-3 3M20 12h-6M17 9l-3 3 3 3"/>' : '<path d="M10 12H4M7 9l-3 3 3 3M14 12h6M17 9l3 3-3 3"/>')}</button>` : ''}` : ''}</section>`;
+}
+function notice() { // one message at a time, the most useful first
+  const n = (t, b, act, id = '', act2 = '', b2 = '') => `<div class="notice" data-flip="notice:${act}"><span>${t}</span>${b2 ? `<button data-act="${act2}">${b2}</button>` : ''}${b ? `<button data-act="${act}" data-id="${id}"><strong>${b}</strong></button>` : ''}</div>`;
+  if (!standalone) return n('Add Tally to your Home Screen first: Safari, Share, Add to Home Screen. The installed app keeps its own data.', '', 'install');
+  if (!db.setup) return n('Add your city and subjects', 'Set up', 'setup');
+  if (db.timer) return n(`Study timer: ${Date.now() < db.timer.at + db.timer.m * 6e4 ? wait(db.timer.at + db.timer.m * 6e4 - Date.now()) + ' left' : 'finished'}`, 'Open', 'study');
+  const nx = nextUp(); if (nx?.ready) return n(`${nx.pct}% over two weeks. Turn on ${esc(nx.it.name)}?`, 'Turn on', 'begin', nx.it.id, 'snooze', 'Later');
+  if (gap(db.backup || db.created, today) >= 14 && Object.values(db.log).some(l => Object.keys(l).length)) return n(db.backup ? `Last backup: ${fmt(db.backup)}` : 'No backup yet', 'Back up', 'backup');
+  return '';
+}
+function strip() {
+  return `<div class="strip" id="strip">${Array.from({ length: 28 }, (_, i) => add(today, i - 27)).map(d => { const s = dayScore(d); return `<button data-act="day" data-id="${d}" aria-pressed="${d === sel}" aria-label="${fmt(d, LONG)}"><small>${fmt(d, { weekday: 'narrow' })}</small><span>${ring(s.part || 0, 'd:' + d, 'var(--green)', 3.5)}<b>${+d.slice(8)}</b></span></button>`; }).join('')}</div>`;
+}
+function viewHome() {
+  const live = sel === today;
+  return `<header class="top"><h1>${live ? 'Today' : fmt(sel, { weekday: 'long' })}<small>${fmt(sel, { weekday: live ? 'short' : undefined, day: 'numeric', month: 'long' })}</small></h1>${live ? '' : '<button class="pill" data-act="today">Today</button>'}<button class="pill ${editing ? 'on' : ''}" data-act="editdash">${editing ? 'Done' : 'Edit'}</button><button class="icon" data-act="settings" aria-label="Settings and backup">${ICON.gear}</button></header>
+  ${editing ? `<p class="hint">Drag ${ICON.grip} to move. Tap the minus to remove.</p><button class="btn slim" data-act="widgets">Add widgets</button>` : strip() + notice()}
+  <div class="grid ${editing ? 'edit' : ''}" id="grid">${db.widgets.filter(usable).map(tile).join('')}</div>
+  ${editing ? '<button class="btn quiet slim" data-act="wreset" data-confirm="Tap again to go back to the original layout">Reset layout</button>' : db.widgets.some(usable) ? '' : '<button class="btn" data-act="widgets">Add widgets</button>'}`;
+}
+const target = it => ({ pray: 'Five a day', zikr: `${goalAt(it, today)} of each phrase`, quran: `${plural(goalAt(it, today), 'page')} a day`, athkar: 'Morning and evening', study: `${plural(goalAt(it, today), 'session')} a week`, weekly: `${goalAt(it, today)} times a week`, read: `${plural(goalAt(it, today), 'chapter')} a day`, number: it.unit ? `Number, in ${esc(it.unit)}` : 'Number' }[it.kind] || 'Every day');
+function viewHabits() {
+  const all = ranked();
+  return `<header class="top"><h1>Habits<small>${all.filter(isOn).length} on</small></h1><button class="pill on" data-act="gallery">${ICON.plus} Add</button></header>
+  <p class="hint">Tap to edit or delete. Drag ${ICON.grip} to change priority. Off means it stays off your dashboard list.</p>
+  <div class="card sort" id="habits">${[1, 2, 3].map(l => `<div class="lv" data-fixed="1" data-level="${l}" data-flip="lv:${l}"><b>${LEVELS[l][0]}</b> ${LEVELS[l][1]}</div>${all.filter(i => i.level === l).map(it => `<div class="hrow ${isOn(it) ? '' : 'off'}" data-flip="h:${it.id}" data-item="${it.id}"><button class="grip" data-grip aria-label="Move ${esc(it.name)}. Drag, or use the arrow keys">${ICON.grip}</button><button class="main" data-act="edit" data-id="${it.id}">${chip(it.icon, it.area)}<span class="tx"><b>${esc(it.name)}</b><small>${target(it)}${it.start > today && isOn(it) ? ` · from ${fmt(it.start)}` : ''}</small></span></button><button class="sw" role="switch" data-act="power" data-id="${it.id}" aria-checked="${isOn(it)}" aria-label="${esc(it.name)}"><i></i></button></div>`).join('')}`).join('')}</div>`;
+}
+function areas(k) { // progress towards the full week's targets in each part of life
+  const ds = weekDays(k), items = ranked().filter(i => ds.some(d => counted(i, d)));
+  const part = it => { if (isWeekly(it)) return Math.min(1, weekCount(it, k) / weekGoal(it, k)); const on = ds.filter(d => counted(it, d)); return it.kind === 'pray' ? sum(on.map(d => prayerLog(d).filter(s => prayed(s) || s === P_EXCUSED).length)) / on.length / 5 : on.filter(d => done(it, d)).length / on.length; };
+  return Object.entries(AREAS).map(([a, n]) => { const g = items.filter(i => i.area === a); return { k: a, n, v: g.length ? sum(g.map(part)) / g.length : null }; });
+}
+function weekGrid(k) {
+  const ds = weekDays(k), items = ranked().filter(i => ds.some(d => counted(i, d) || done(i, d)));
+  const cells = it => ds.map(d => { const v = it.kind === 'pray' ? prayerLog(d).filter(prayed).length / 5 : done(it, d) ? 1 : 0; return `<i style="--c:${tint(it)};--o:${d > today ? 0 : v}" class="${d > today ? 'f' : ''}"></i>`; }).join('');
+  return `<div class="wk"><div class="wkr"><span></span>${ds.map(d => `<button data-act="open" data-id="${d}" ${d > today ? 'disabled' : ''} class="${d === today ? 'now' : ''}" aria-label="Open ${fmt(d, LONG)}"><small>${fmt(d, { weekday: 'narrow' })}</small>${+d.slice(8)}</button>`).join('')}</div>${items.map(it => `<div class="wkr"><button data-act="detail" data-id="${it.id}">${esc(it.name)}<small>${it.kind === 'pray' ? `${ds.flatMap(prayerLog).filter(s => s === P_ON).length} on time` : isWeekly(it) ? `${weekCount(it, k)} of ${weekGoal(it, k)}` : plural(ds.filter(d => done(it, d)).length, 'day')}</small></button>${cells(it)}</div>`).join('')}</div>`;
+}
+function yearGrid(pick) {
   const y = Math.max(2027, +today.slice(0, 4)); let g = '';
   for (let m = 1; m <= 12; m++) {
     g += `<span>${fmt(`${y}-${pad(m)}-01`, { month: 'short' })}</span>`;
     for (let d = 1; d <= 31; d++) {
-      const k = `${y}-${pad(m)}-${pad(d)}`;
-      if (!isKey(k)) { g += '<i></i>'; continue; }
-      if (k > today) { g += '<i class="f"></i>'; continue; }
-      const p = dayScore(k).part, c = !p ? 0 : p < .5 ? 1 : p < 1 ? 2 : 3;
-      g += `<button class="c${c} ${k === cell ? 'sel' : ''}" data-act="cell" data-id="${k}" tabindex="-1" aria-label="${fmt(k)}"></button>`;
+      const k = `${y}-${pad(m)}-${pad(d)}`; if (!isKey(k)) { g += '<i></i>'; continue; } if (k > today) { g += '<i class="f"></i>'; continue; }
+      const p = dayScore(k).part, c = `c${!p ? 0 : p < .5 ? 1 : p < 1 ? 2 : 3}`;
+      g += pick ? `<button class="${c} ${k === cell ? 'sel' : ''}" data-act="cell" data-id="${k}" tabindex="-1" aria-label="${fmt(k)}"></button>` : `<i class="${c}"></i>`;
     }
   }
-  const left = gap(today, `${y}-12-31`), q = db.quran, qg = goalAt(item('quran'), today), days = Math.ceil((PAGES - q.page) / qg), ks = Object.keys(db.notes).sort().reverse(), ex = db.exam ? gap(today, db.exam) : -1;
-  let read = `<span class="soft">Tap a day to see it</span>`;
-  if (cell) { const s = dayScore(cell); read = `<span><strong>${fmt(cell, SHORT)}</strong>: ${s.need ? `${s.got} of ${s.need} done` : 'not counted'}${s.extra ? `, ${s.extra} extra` : ''}</span><button data-act="open" data-id="${cell}">Open day</button>`; }
-  const isDone = g => g.value >= (g.target ?? 1);
-  return `<div class="top"><div><h1>${y}</h1><p class="soft">${today < `${y}-01-01` ? 'Your year starts soon' : left ? `${plural(left, 'day')} left` : 'Last day of the year'}${ex > 0 ? ` · ${plural(ex, 'day')} to exams` : ''}</p></div></div>
-  <div class="year" role="group" aria-label="Every day of ${y}">${g}</div>
-  <div class="key">None <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i> All done</div><div class="readout" aria-live="polite">${read}</div>
-  <h2>Quran</h2><div class="list"><button class="row plain" style="width:100%" data-act="quran"><span class="body"><span class="name">Page ${q.page} of ${PAGES}${q.rounds ? ` · finished ${q.rounds === 1 ? 'once' : q.rounds + ' times'}` : ''}</span><span class="soft">At ${plural(qg, 'page')} a day you finish around ${fmt(add(today, days), { day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="bar"><b style="width:${q.page / PAGES * 100}%"></b></span></span></button></div>
-  <h2>Goals</h2>${db.goals.length ? `<div class="list">${db.goals.map(g => g.target === null
-    ? `<div class="row">${check(isDone(g), 'goaltoggle', g.id, esc(g.name))}<button class="body" data-act="goal" data-id="${g.id}"><span class="name">${esc(g.name)}</span></button></div>`
-    : `<div class="row plain"><button class="body" data-act="goal" data-id="${g.id}"><span class="name">${esc(g.name)}</span><span class="soft">${nice(g.value)} of ${unit(g.target, g.unit)}${isDone(g) ? ' · reached' : ''}</span><span class="bar"><b style="width:${within(g.value / g.target * 100, 0, 100)}%"></b></span></button><button class="btn quiet small" style="margin-left:12px" data-act="goaladd" data-id="${g.id}" aria-label="Add progress to ${esc(g.name)}">Add</button></div>`).join('')}</div>` : '<p class="soft">Things to reach once, such as “Swim 100 m under a minute”.</p>'}
-  <div class="btns" style="margin-top:12px"><button class="btn quiet" data-act="goal">Add a goal</button></div>
-  <h2>Notes</h2>${ks.length ? `<div class="list">${ks.map(k => `<button class="row plain" style="width:100%" data-act="open" data-id="${k}"><span class="body"><span class="soft">${fmt(k, { ...SHORT, year: 'numeric' })}</span><span class="pre">${esc(db.notes[k])}</span></span></button>`).join('')}</div>` : '<p class="soft">Notes you write at the bottom of the Now tab collect here.</p>'}`;
+  return `${head(y, `<em>${today < `${y}-01-01` ? 'starts soon' : plural(gap(today, `${y}-12-31`), 'day') + ' left'}</em>`)}<div class="year" role="group" aria-label="Every day of ${y}">${g}</div><div class="key">None <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i> All done</div>`;
 }
-function viewPlan() {
-  const nx = nextUp(), all = ranked(), gone = db.items.filter(i => i.hidden);
-  const state = it => !it.start || it.until ? 'Not started, counts as extra' : it.start > today ? `Starts ${fmt(it.start, SHORT)}` : { zikr: `${goalAt(it, today)} of each phrase`, quran: `${plural(goalAt(it, today), 'page')} a day`, athkar: 'Morning and evening', study: `${plural(goalAt(it, today), 'session')} a week`, weekly: `${goalAt(it, today)} a week`, read: `${plural(goalAt(it, today), 'chapter')} a day`, pray: 'All five, every day' }[it.kind] || 'Every day';
-  return `<div class="top"><div><h1>Priorities</h1><p class="soft">Use the arrows to reorder or move between levels</p></div></div>
-  ${nx ? `<div class="empty"><p><strong>Next to add: ${esc(nx.it.name)}</strong></p><p class="soft">${today < nx.due ? `I'll suggest it from ${fmt(nx.due)}` : 'I\'ll suggest it'} once your last two weeks are at 70% or more${nx.pct === null ? '' : `. You're at ${nx.pct}%`}. You can also start it now.</p><button class="btn quiet small" style="margin-top:12px" data-act="begin" data-id="${nx.it.id}">Start it now</button></div>` : ''}
-  ${[1, 2, 3].map(l => { const g = all.filter(i => i.level === l); return `<h2>${LEVELS[l][0]} <span class="soft">${LEVELS[l][1]}</span></h2><div class="list">${g.map(it => `<div class="row plain"><button class="body" data-act="edit" data-id="${it.id}"><span class="name">${esc(it.name)}</span><span class="soft">${state(it)}</span></button>${it.id === 'pray' ? '' : `<button class="icon" data-act="up" data-id="${it.id}" aria-label="Move ${esc(it.name)} up" ${l === 1 && all.indexOf(it) === 1 ? 'disabled' : ''}>${ICON.up}</button><button class="icon" data-act="down" data-id="${it.id}" aria-label="Move ${esc(it.name)} down" ${l === 3 && it === g.at(-1) ? 'disabled' : ''}>${ICON.down}</button>`}</div>`).join('') || '<p class="soft" style="padding:16px">Nothing here. Move something in with the arrows.</p>'}</div>`; }).join('')}
-  <div class="btns"><button class="btn quiet" data-act="new">Add your own</button></div>
-  ${gone.length ? `<h2>Hidden</h2><div class="list">${gone.map(i => `<div class="row plain"><span class="body"><span class="name">${esc(i.name)}</span></span><button class="btn quiet small" data-act="unhide" data-id="${i.id}">Bring back</button></div>`).join('')}</div>` : ''}`;
+const goalRows = () => db.goals.map(g => { const ok = g.value >= (g.target ?? 1); return `<div class="row" data-flip="goal:${g.id}"><button class="main" data-act="goal" data-id="${g.id}"><span class="tx"><b>${esc(g.name)}</b>${g.target === null ? '' : `<small>${nice(g.value)} of ${unit(g.target, g.unit)}${ok ? ' · reached' : ''}</small>${bar(g.value / g.target, 'g:' + g.id)}`}</span></button>${g.target === null ? `<button class="tick" data-act="goaltoggle" data-id="${g.id}" aria-pressed="${ok}" aria-label="${esc(g.name)}">${ring(ok ? 1 : 0, 'gt:' + g.id, 'var(--green)', 3.5)}${ok ? TICK : ''}</button>` : `<button class="icon" data-act="goaladd" data-id="${g.id}" aria-label="Add progress to ${esc(g.name)}">${ICON.plus}</button>`}</div>`; }).join('') || '<p class="none">Things to reach once, such as “Read 12 books”.</p>';
+function viewStats() {
+  const seg = `<div class="seg">${[['week', 'Week'], ['year', 'Year'], ['habits', 'By habit']].map(([k, n]) => `<button data-act="view" data-id="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`; let h;
+  if (view === 'week') {
+    const live = weekOf(wk) === weekOf(today), ds = weekDays(wk);
+    h = `<div class="between"><button class="icon" data-act="wk" data-id="-7" aria-label="Previous week">${ICON.left}</button><b>${fmt(ds[0])} to ${fmt(ds[6])}</b><button class="icon" data-act="wk" data-id="7" aria-label="Next week" ${live ? 'disabled' : ''}>${ICON.right}</button></div>
+    <div class="card pad" data-flip="s1">${head('Balance', '<em>% of the week\'s targets</em>')}<div class="bal">${areas(wk).map(a => `<span>${a.n}</span>${bar(a.v || 0, 'sb:' + a.k, `var(--${a.k})`)}<em>${a.v === null ? '–' : Math.round(a.v * 100)}</em>`).join('')}</div></div>
+    <div class="card pad" data-flip="s2">${head('Day by day')}${weekGrid(wk)}</div>`;
+  } else if (view === 'year') {
+    const s = cell && dayScore(cell), q = db.quran, qi = item('quran'), ks = Object.keys(db.notes).sort().reverse();
+    h = `<div class="card pad" data-flip="s3">${yearGrid(true)}<div class="readout" aria-live="polite">${cell ? `<span><b>${fmt(cell, SHORT)}</b>: ${s.need ? `${s.got} of ${s.need} done` : 'not counted'}</span><button data-act="open" data-id="${cell}">Open day</button>` : '<span>Tap a day to see it</span>'}</div></div>
+    ${qi.hidden ? '' : `<button class="card pad block" data-act="quran" data-flip="s4">${head('Quran', `<em>page ${q.page} of ${PAGES}${q.rounds ? ` · finished ${q.rounds}×` : ''}</em>`)}${bar(q.page / PAGES, 'yq', 'var(--faith)')}<span class="cap">At this pace you finish around ${fmt(add(today, Math.ceil((PAGES - q.page) / goalAt(qi, today))), { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>`}
+    <div class="card pad" data-flip="s5">${W.goals.f()}</div>
+    <div class="card pad" data-flip="s6">${head('Notes')}${ks.length ? ks.map(k => `<button class="nt" data-act="open" data-id="${k}"><small>${fmt(k, SHORT)}</small><span class="pre">${esc(db.notes[k])}</span></button>`).join('') : '<p class="none">Add the Note widget to your dashboard to write one.</p>'}</div>`;
+  } else h = `<div class="card pad" data-flip="s7">${ranked().filter(i => i.start).map(it => { if (it.kind === 'number') { const l = db.log[it.id] || {}, k = Object.keys(l).sort().pop(); return `<button class="cons" data-act="detail" data-id="${it.id}">${chip(it.icon, it.area)}<span class="tx"><b>${esc(it.name)}</b><small>${k ? `Latest: ${unit(l[k], it.unit)}` : 'No entries yet'}</small></span>${ICON.right}</button>`; } const s = score(it); return `<button class="cons" data-act="detail" data-id="${it.id}">${chip(it.icon, it.area)}<span class="tx"><b>${esc(it.name)}</b>${bar((s.pct || 0) / 100, 'c:' + it.id, tint(it))}<small>${s.pct === null ? 'No results yet' : `${s.span[0].toUpperCase() + s.span.slice(1)} · best streak ${plural(s.best, s.word)}`}</small></span><em>${s.pct === null ? '–' : s.pct + '%'}</em></button>`; }).join('') || '<p class="none">Turn on a habit to see its results.</p>'}</div>`;
+  return `<header class="top"><h1>Stats</h1></header>${seg}${h}`;
 }
-function render() {
-  const f = document.activeElement?.dataset || {}, inView = $('#view').contains(document.activeElement);
-  $('#view').innerHTML = { now: viewNow, week: viewWeek, year: viewYear, plan: viewPlan }[tab]();
-  $('#tabs').innerHTML = [['now', 'Now'], ['week', 'Week'], ['year', 'Year'], ['plan', 'Priorities']]
-    .map(([k, l]) => `<button class="tab" data-act="tab" data-id="${k}" ${k === tab ? 'aria-current="page"' : ''}>${ICON[k]}${l}</button>`).join('');
-  $('#opt')?.addEventListener('toggle', e => { showAll = e.target.open; });
-  if (f.act && inView) [...$('#view').querySelectorAll(`[data-act="${f.act}"]`)].find(e => e.dataset.id === f.id)?.focus({ preventScroll: true });
+const TABS = [['home', 'Home'], ['habits', 'Habits'], ['stats', 'Stats']];
+function render(slide = 0) {
+  if (dragging) return;
+  const v = $('#view'), f = document.activeElement?.dataset || {}, inView = v.contains(document.activeElement), old = spots(v), sx = $('#strip')?.scrollLeft;
+  v.innerHTML = { home: viewHome, habits: viewHabits, stats: viewStats }[tab]();
+  const bar = $('#tabs'); if (!bar.children.length) bar.innerHTML = '<i class="ind"></i>' + TABS.map(([k, l]) => `<button class="tab" data-act="tab" data-id="${k}">${ICON[k]}${l}</button>`).join('');
+  TABS.forEach(([k], i) => { const b = bar.children[i + 1]; if (k === tab) { b.setAttribute('aria-current', 'page'); bar.style.setProperty('--i', i); } else b.removeAttribute('aria-current'); });
+  const s = $('#strip'); if (s) s.scrollLeft = sx ?? s.scrollWidth;
+  settle(v);
+  if (slide) move(v, [{ opacity: 0, transform: `translateX(${slide * 28}px)` }, { opacity: 1, transform: 'none' }], 240); else glide(v, old);
+  if ($('#grid') && editing) sortable($('#grid'), () => { const ks = [...$('#grid').children].map(c => c.dataset.key), a = db.widgets; db.widgets = [...ks.map(k => a.find(w => wKey(w) === k)), ...a.filter(w => !ks.includes(wKey(w)))]; save(); });
+  if ($('#habits')) sortable($('#habits'), () => {
+    let l = 1; const o = []; for (const c of $('#habits').children) if (c.dataset.level) l = +c.dataset.level; else { const it = item(c.dataset.item); it.level = l; o.push(it); }
+    db.items = [...o, ...db.items.filter(i => !o.includes(i))]; save();
+  });
+  if (f.act && inView) [...v.querySelectorAll(`[data-act="${f.act}"]`)].find(e => e.dataset.id === f.id)?.focus({ preventScroll: true });
 }
 
 /* ---------- pop-up sheets ---------- */
 const dlg = $('#sheet'), toastEl = $('#toast'); // the message box moves into an open pop-up so it isn't hidden behind it
 let ticker = null, wake = null;
-function open(title, body, state = {}, full = false) {
-  clearInterval(ticker); sheet = state; dlg.className = full ? 'full' : '';
-  dlg.innerHTML = `<div class="sheet"><header><h2 id="sheet-title" tabindex="-1">${title}</h2><button class="icon" type="button" data-act="close" aria-label="Close">${ICON.close}</button></header>${body}</div>`;
+function open(title, body, state = {}, full = false, edit = '') {
+  clearInterval(ticker); const old = dlg.open ? spots(dlg) : null; sheet = state; dlg.className = full ? 'full' : '';
+  dlg.innerHTML = `<div class="sheet"><header><h2 id="sheet-title" tabindex="-1">${title}</h2>${edit ? `<button class="pill" type="button" data-act="edit" data-id="${edit}">${ICON.pen} Edit</button>` : ''}<button class="icon" type="button" data-act="close" aria-label="Close">${ICON.close}</button></header>${body}</div>`;
   dlg.append(toastEl);
-  if (!dlg.open) { dlg.showModal(); $('#sheet-title').focus(); }
+  if (!dlg.open) { toastEl.classList.remove('show'); dlg.showModal(); $('#sheet-title').focus(); move(dlg, [{ transform: 'translateY(60%)', opacity: .4 }, { transform: 'none', opacity: 1 }], 320); }
+  settle(dlg); if (old) glide(dlg, old);
 }
-const close = () => dlg.open && dlg.close();
-dlg.addEventListener('close', () => { clearInterval(ticker); awake(false); sheet = null; document.body.append(toastEl); dlg.innerHTML = ''; render(); });
+function close() {
+  if (!dlg.open) return;
+  if (!calm.matches) { // leave a picture of the pop-up behind to slide away
+    const r = dlg.getBoundingClientRect(), g = document.createElement('div'); g.className = 'ghost'; g.inert = true; g.innerHTML = dlg.innerHTML; g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.querySelectorAll('.toast').forEach(e => e.remove());
+    g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; const y = dlg.scrollTop; document.body.append(g); g.scrollTop = y;
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(70%)', opacity: 0 }], { duration: 220, easing: 'ease-in' }).onfinish = () => g.remove();
+  }
+  dlg.close();
+}
+dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+dlg.addEventListener('pointerdown', e => { // pull the top of a pop-up down to close it
+  const h = e.target.closest('header'); if (!h || e.target.closest('button')) return;
+  const y0 = e.clientY; let d = 0; h.setPointerCapture(e.pointerId);
+  const go = ev => { d = Math.max(0, ev.clientY - y0); dlg.style.transform = `translateY(${d}px)`; };
+  const end = () => { h.removeEventListener('pointermove', go); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end); if (d > 80) close(); else if (d) move(dlg, [{ transform: `translateY(${d}px)` }, { transform: 'none' }], 200); dlg.style.transform = ''; };
+  h.addEventListener('pointermove', go); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+});
+dlg.addEventListener('close', () => { if (dlg.open) return; clearInterval(ticker); awake(false); sheet = null; document.body.append(toastEl); dlg.innerHTML = ''; render(); });
 dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
 async function awake(on) { try { if (on && !wake) wake = await navigator.wakeLock?.request('screen'); else if (!on && wake) { wake.release(); wake = null; } } catch { wake = null; } }
 const field = (label, attrs) => `<label class="field"><span>${label}</span><input autocomplete="off" ${attrs}></label>`;
@@ -413,25 +543,27 @@ function owedSheet() {
   const un = o.filter(x => !x.s);
   open('To check or make up', `<p class="soft">Prayers from past days that aren't marked, or that you marked as missed.</p>
   ${un.length > 1 ? `<div class="btns" style="margin:14px 0"><button class="btn quiet" data-act="allprayed" data-confirm="Tap again to mark all ${un.length} as on time">I prayed the ${un.length} unmarked ones on time</button></div>` : ''}
-  <div class="list">${o.slice(0, 40).map(x => `<div class="owe"><span><strong>${prayerName(x.i, x.k)}</strong> <span class="soft">${fmt(x.k, SHORT)}${x.s ? ', missed' : ''}</span></span><div>${(x.s ? [P_MADEUP] : [P_ON, P_LATE, P_MADEUP]).map(n => `<button class="chip" data-act="settle" data-id="${x.k}|${x.i}|${n}">${P_WORD[n]}</button>`).join('')}</div></div>`).join('')}</div>${o.length > 40 ? `<p class="soft" style="margin-top:10px">And ${o.length - 40} older ones.</p>` : ''}`);
+  <div class="card">${o.slice(0, 40).map(x => `<div class="owe"><span><strong>${prayerName(x.i, x.k)}</strong> <span class="soft">${fmt(x.k, SHORT)}${x.s ? ', missed' : ''}</span></span><div>${(x.s ? [P_MADEUP] : [P_ON, P_LATE, P_MADEUP]).map(n => `<button class="chip" data-act="settle" data-id="${x.k}|${x.i}|${n}">${P_WORD[n]}</button>`).join('')}</div></div>`).join('')}</div>${o.length > 40 ? `<p class="soft" style="margin-top:10px">And ${o.length - 40} older ones.</p>` : ''}`);
 }
 function setPrayer(k, i, s) { const l = [...prayerLog(k)]; l[i] = s; logOf('pray')[k] = l; save(); }
 
 /* zikr */
+const phrase = i => db.phrases[i].en || db.phrases[i].ar;
 function zikrSheet(i) {
-  const it = item('zikr'), l = db.log.zikr?.[sel] || [0, 0, 0, 0, 0], g = goalAt(it, sel);
-  i ??= Math.max(0, l.findIndex(n => n < g));
-  open('Zikr', `<div class="pips">${ZIKR.map((z, n) => `<button data-act="zpick" data-id="${n}" aria-label="${z[1]}, ${l[n]} of ${g}" aria-pressed="${n === i}"><span class="bar"><b style="width:${Math.min(100, l[n] / g * 100)}%"></b></span></button>`).join('')}</div>
-  <button class="tapper" data-act="ztap"><span class="ar" lang="ar" dir="rtl">${ZIKR[i][0]}</span><span class="soft">${ZIKR[i][1]}</span><span class="count">${l[i]}</span><span class="soft">of ${g} · ${sum(l)} today</span><span class="soft hint">Tap anywhere here to count</span></button>
-  <div class="two"><button class="btn quiet" data-act="zback" ${l[i] ? '' : 'disabled'}>Undo one</button><button class="btn quiet" data-act="zfull" ${l[i] >= g ? 'disabled' : ''}>Finished ${g}</button></div>`, { i }, true);
+  const l = zlog(sel), g = goalAt(item('zikr'), sel), n = db.phrases.length;
+  i = within(i ?? Math.max(0, l.findIndex(x => x < g)), 0, n - 1); const p = db.phrases[i];
+  open('Zikr', `<div class="pips" style="--n:${n}">${db.phrases.map((_, x) => `<button data-act="zpick" data-id="${x}" aria-label="${esc(phrase(x))}, ${l[x]} of ${g}" aria-pressed="${x === i}">${bar(l[x] / g, 'zp' + x, 'var(--faith)')}</button>`).join('')}</div>
+  <button class="tapper" data-act="ztap"><span class="ar" lang="ar" dir="auto">${esc(p.ar || p.en)}</span>${p.ar && p.en ? `<span class="soft">${esc(p.en)}</span>` : ''}<span class="big">${ring(l[i] / g, 'zr' + i, 'var(--faith)', 2.5)}<b>${l[i]}</b></span><span class="soft">${sum(l)} today · tap anywhere to count</span></button>
+  <div class="two"><button class="btn quiet" data-act="zback" ${l[i] ? '' : 'disabled'}>Undo one</button><button class="btn quiet" data-act="zfull" ${l[i] >= g ? 'disabled' : ''}>Finish this ${g}</button></div>`, { i }, true, 'zikr');
 }
-function zikrAdd(n) {
-  const i = sheet.i, g = goalAt(item('zikr'), sel), l = [...(db.log.zikr?.[sel] || [0, 0, 0, 0, 0])], was = l[i];
-  l[i] = Math.max(0, was + n); logOf('zikr')[sel] = l; if (!sum(l)) delete db.log.zikr[sel]; save();
-  let next = i;
-  if (was < g && l[i] >= g) { const f = l.findIndex(x => x < g); if (f >= 0) { next = f; toast(`${ZIKR[i][1]} done`); } else toast(`All ${g * 5} done`); }
-  zikrSheet(next); dlg.querySelector('.tapper').focus();
+// Adds to one phrase and returns the phrase to show next.
+function zikrAdd(i, n) {
+  const g = goalAt(item('zikr'), sel), l = zlog(sel), was = l[i]; l[i] = Math.max(0, was + n);
+  logOf('zikr')[sel] = l; if (!sum(l)) delete db.log.zikr[sel]; save();
+  if (was < g && l[i] >= g) { const f = l.findIndex(x => x < g); toast(f < 0 ? 'All your zikr is done' : `${phrase(i)} done`); return f < 0 ? i : f; }
+  return i;
 }
+function zikrTap(n) { const i = zikrAdd(sheet.i, n); zikrSheet(i); const t = dlg.querySelector('.tapper'); t.focus(); move(t.querySelector('.big b'), [{ transform: 'scale(1.18)' }, { transform: 'none' }], 160); }
 
 /* quran */
 function addPages(n) {
@@ -443,10 +575,10 @@ function addPages(n) {
 }
 function quranSheet() {
   const q = db.quran, n = db.log.quran?.[sel] || 0;
-  open('Quran', `<div class="stats"><div><b>${n}</b><span>pages ${sel === today ? 'today' : 'that day'}</span></div><div><b>${q.page}</b><span>last page read</span></div><div><b>${Math.round(q.page / PAGES * 100)}%</b><span>of the Quran</span></div></div>
+  open('Quran', `<div class="stats"><div><b>${n}</b><span>pages ${sel === today ? 'today' : 'that day'}</span></div><div><b>${q.page}</b><span>last page read</span></div><div><b>${roll(Math.round(q.page / PAGES * 100), 'qp', '%')}</b><span>of the Quran</span></div></div>
   <p>${q.page >= PAGES - 1 ? 'Next' : 'Next page'}: <strong>${q.page + 1}, ${esc(surah(q.page + 1))}</strong></p>
   <div class="btns"><button class="btn" data-act="pages" data-id="1">Read a page</button><button class="btn quiet" data-act="pages" data-id="-1" ${n ? '' : 'disabled'}>Undo a page</button></div>
-  <form data-form="bookmark">${field('Move my bookmark to page', `name="n" inputmode="numeric" required value="${q.page}"`)}<div class="btns"><button class="btn quiet">Move bookmark</button></div><p class="soft" style="margin-top:8px">Page numbers follow the standard 604-page Madinah mushaf. Moving the bookmark doesn't count as reading.</p></form>`);
+  <form data-form="bookmark">${field('Move my bookmark to page', `name="n" inputmode="numeric" required value="${q.page}"`)}<div class="btns"><button class="btn quiet">Move bookmark</button></div><p class="soft" style="margin-top:8px">Page numbers follow the standard 604-page Madinah mushaf. Moving the bookmark doesn't count as reading.</p></form>`, {}, false, 'quran');
 }
 
 /* athkar */
@@ -463,7 +595,7 @@ function athkarSheet(w, i) {
   <button class="tapper text" data-act="atap"><span class="ar" lang="ar" dir="rtl">${esc(a.ar)}</span>${db.english ? `<span class="en">${esc(a.en)}</span>` : ''}</button>
   <button class="btn countbtn" data-act="atap">${c[i] >= a.n ? 'Done, next' : a.n === 1 ? 'Say it once' : `${c[i]} of ${a.n}`}</button>
   <div class="two" style="margin-top:10px"><button class="btn quiet" data-act="amove" data-id="-1" ${i ? '' : 'disabled'}>Back</button><button class="btn quiet" data-act="amove" data-id="1" ${i < set.length - 1 ? '' : 'disabled'}>Skip</button></div>
-  <details><summary>Source and options</summary><p class="soft">${esc(a.src)}</p><div class="btns"><button class="btn quiet" data-act="english">${db.english ? 'Hide' : 'Show'} English</button><button class="btn quiet" data-act="aall">${all ? 'Clear this set' : 'I already read these elsewhere'}</button></div></details>`, { w, i, set, c }, true);
+  <details><summary>Source and options</summary><p class="soft">${esc(a.src)}</p><div class="btns"><button class="btn quiet" data-act="english">${db.english ? 'Hide' : 'Show'} English</button><button class="btn quiet" data-act="aall">${all ? 'Clear this set' : 'I already read these elsewhere'}</button></div></details>`, { w, i, set, c }, true, 'athkar');
 }
 function athkarTap() {
   const { w, i, set } = sheet, c = [...sheet.c], was = athkarDone(db.log.athkar?.[sel]?.[w], w);
@@ -481,11 +613,11 @@ function studySheet() {
   const name = id => esc(db.subjects.find(s => s.id === id)?.name || 'Study'), g = goalAt(it, today), w1 = add(weekOf(today), -7), w2 = add(w1, -7), up = it.start && it.start <= w2 && [w1, w2].every(w => weekCount(it, w) >= weekGoal(it, w)) && it.goals.at(-1)[0] <= w2;
   open('Study', `<p class="soft">${weekCount(it, sel)} of ${weekGoal(it, sel)} sessions this week. One session is 25 minutes.${ex > 0 ? ` ${plural(ex, 'day')} to exams.` : ''}</p>
   ${up ? `<div class="banner" style="margin:14px 0 0">You met your target two weeks running.<br><button data-act="raise">Raise it to ${g + 2} a week</button></div>` : ''}
-  ${subs.length ? `<h2>Subject</h2><div class="chips" style="margin:0">${subs.map(({ s, m }, n) => `<button class="chip" data-act="subj" data-id="${s.id}" aria-pressed="${s.id === pick}">${esc(s.name)}<small>${n ? `${m} min in 2 weeks` : 'Needs it most'}</small></button>`).join('')}</div>` : '<p style="margin-top:12px">Add your subjects in Settings and I\'ll suggest which one needs time next.</p>'}
+  ${subs.length ? `<div class="chips">${subs.map(({ s, m }, n) => `<button class="chip" data-act="subj" data-id="${s.id}" aria-pressed="${s.id === pick}">${esc(s.name)}<small>${n ? `${m} min in 2 weeks` : 'Needs it most'}</small></button>`).join('')}</div>` : '<p style="margin-top:12px">Add your subjects in Settings and I\'ll suggest which one needs time next.</p>'}
   <h2>Start a timer</h2><div class="three"><button class="btn quiet" data-act="start" data-id="10">10 min</button><button class="btn" data-act="start" data-id="25">25 min</button><button class="btn quiet" data-act="start" data-id="50">50 min</button></div>
   <form data-form="study">${field('Or log minutes you already did', 'name="n" inputmode="numeric" required')}<div class="btns"><button class="btn quiet">Log minutes</button></div></form>
-  ${log.length ? `<h2>${sel === today ? 'Today' : fmt(sel)}</h2><div class="list">${log.map((x, i) => `<div class="row plain"><span class="body"><span class="name">${name(x.s)}</span><span class="soft">${x.m} min</span></span><button class="btn bad small" data-act="unstudy" data-id="${i}">Remove</button></div>`).join('')}</div>` : ''}
-  <div class="btns"><button class="btn quiet" data-act="detail" data-id="study">History</button></div>`, { subj: pick });
+  ${log.length ? `<h2>${sel === today ? 'Today' : fmt(sel)}</h2><div class="card">${log.map((x, i) => `<div class="rowp"><span class="tx"><span class="nm">${name(x.s)}</span><span class="soft">${x.m} min</span></span><button class="btn bad small" data-act="unstudy" data-id="${i}">Remove</button></div>`).join('')}</div>` : ''}
+  <div class="btns"><div class="two"><button class="btn quiet" data-act="detail" data-id="study">History</button><button class="btn quiet" data-act="setup">Edit subjects</button></div></div>`, { subj: pick }, false, 'study');
 }
 function logStudy(k, s, m) { const l = logOf('study'); (l[k] ||= []).push({ s: s || '', m }); save(); toast(`${m} min logged`); }
 function timerSheet() {
@@ -507,16 +639,16 @@ function beep(f = 660) { if (!audio) return; try { const o = audio.createOscilla
 
 /* workout */
 function workoutSheet(run) {
-  if (!run) return open('Morning workout', `<p class="soft">Ten moves, 45 seconds each with 15 seconds to change over. No equipment. Ease off if anything hurts.</p><ol class="moves">${MOVES.map(m => `<li>${m}</li>`).join('')}</ol><div class="btns"><button class="btn" data-act="wstart">Start, 10 minutes</button><button class="btn quiet" data-act="toggle" data-id="workout">${done(item('workout'), sel) ? 'Mark as not done' : 'I already did it'}</button><button class="btn quiet" data-act="detail" data-id="workout">History</button></div>`);
+  if (!run) return open('Morning workout', `<p class="soft">${plural(db.moves.length, 'move')}, 45 seconds each with 15 seconds to change over. No equipment. Ease off if anything hurts.</p><ol class="moves">${db.moves.map(m => `<li>${esc(m)}</li>`).join('')}</ol><div class="btns"><button class="btn" data-act="wstart">Start, ${db.moves.length} min</button><button class="btn quiet" data-act="toggle" data-id="workout">${done(item('workout'), sel) ? 'Mark as not done' : 'I already did it'}</button><button class="btn quiet" data-act="detail" data-id="workout">History</button></div>`, {}, false, 'workout');
   open('Morning workout', `<p class="soft center" id="wn"></p><p class="move" id="wm" aria-live="polite"></p><p class="clock" id="clock"></p><p class="soft center" id="wx"></p><div class="btns two"><button class="btn" data-act="wpause">Pause</button><button class="btn quiet" data-act="wskip">Next move</button></div>`, { t: 0, last: Date.now(), on: true, phase: '' }, true);
   awake(true);
   const tick = () => {
     const s = sheet, n = Date.now(); if (s.on) s.t += (n - s.last) / 1000; s.last = n;
     const i = Math.floor(s.t / MOVE), sec = s.t % MOVE, rest = sec >= WORK;
-    if (i >= MOVES.length) { logOf('workout')[sel] = 1; save(); beep(880); close(); return toast('Workout done'); }
+    if (i >= db.moves.length) { logOf('workout')[sel] = 1; save(); beep(880); close(); return toast('Workout done'); }
     if (s.phase !== i + '' + rest) { s.phase = i + '' + rest; beep(rest ? 440 : 660); }
-    $('#wn').textContent = `Move ${i + 1} of ${MOVES.length}`; const m = rest ? (MOVES[i + 1] ? 'Change over' : 'Last few seconds') : MOVES[i]; if ($('#wm').textContent !== m) $('#wm').textContent = m;
-    $('#clock').textContent = Math.ceil((rest ? MOVE : WORK) - sec); $('#wx').textContent = MOVES[i + 1] ? `Next: ${MOVES[i + 1]}` : 'Almost there';
+    $('#wn').textContent = `Move ${i + 1} of ${db.moves.length}`; const m = rest ? (db.moves[i + 1] ? 'Change over' : 'Last few seconds') : db.moves[i]; if ($('#wm').textContent !== m) $('#wm').textContent = m;
+    $('#clock').textContent = Math.ceil((rest ? MOVE : WORK) - sec); $('#wx').textContent = db.moves[i + 1] ? `Next: ${db.moves[i + 1]}` : 'Almost there';
   };
   tick(); ticker = setInterval(tick, 200);
 }
@@ -525,25 +657,44 @@ function workoutSheet(run) {
 function readSheet() {
   const l = db.log.read?.[sel], past = Object.entries(db.log.read || {}).filter(([k, v]) => v.t && k !== sel).sort((a, b) => a[0] < b[0] ? 1 : -1);
   open('Reading', `<form data-form="read">${field('Book', `name="book" maxlength="80" value="${esc(l?.b || db.book)}"`)}${field(`Chapters ${sel === today ? 'today' : 'that day'}`, `name="n" inputmode="numeric" required value="${l?.n ?? 1}"`)}${field('One thing you learned (optional)', `name="t" maxlength="300" value="${esc(l?.t)}"`)}<div class="btns"><button class="btn">Save</button>${l ? '<button type="button" class="btn bad" data-act="unread">Remove</button>' : ''}</div></form>
-  ${past.length ? `<h2>What you've learned</h2><div class="list">${past.slice(0, 50).map(([k, v]) => `<div class="row plain"><span class="body"><span class="pre">${esc(v.t)}</span><span class="soft">${fmt(k)}${v.b ? ', ' + esc(v.b) : ''}</span></span></div>`).join('')}</div>` : ''}`);
+  ${past.length ? `<h2>What you've learned</h2><div class="card">${past.slice(0, 50).map(([k, v]) => `<div class="rowp"><span class="tx"><span class="pre">${esc(v.t)}</span><span class="soft">${fmt(k)}${v.b ? ', ' + esc(v.b) : ''}</span></span></div>`).join('')}</div>` : ''}`, {}, false, 'read');
 }
 
 /* editing */
 function itemForm(it, isNew) {
-  const k = it.kind, own = !BUILTIN.some(b => b.id === it.id), g = goalAt(it, today), on = it.start && !it.until;
+  const k = it.kind, own = !BUILTIN.some(b => b.id === it.id), g = goalAt(it, today), swap = k === 'daily' || k === 'weekly';
   const goal = { zikr: 'Times for each phrase', quran: 'Pages a day', study: '25-minute sessions a week', read: 'Chapters a day' }[k];
-  open(isNew ? 'Add your own' : esc(it.name), `<form data-form="item">
-    ${isNew ? `<div class="seg">${[['daily', 'Every day'], ['weekly', 'Per week'], ['number', 'Number']].map(([v, l]) => `<button type="button" data-act="type" data-id="${v}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>` : ''}
-    ${own || isTick(it) ? field('Name', `name="name" required maxlength="60" value="${esc(it.name)}"`) : ''}
+  open(isNew ? 'New habit' : 'Edit habit', `<form data-form="item">
+    ${field('Name', `name="name" required maxlength="60" value="${esc(it.name)}"`)}
+    <div class="glyphs" role="group" aria-label="Icon">${Object.keys(GLYPH).map(n => `<label style="--c:${tint(it)}"><input type="radio" name="icon" value="${n}" aria-label="${n}" ${n === it.icon ? 'checked' : ''}>${svg(GLYPH[n])}</label>`).join('')}</div>
+    ${isNew || (own && swap) ? `<div class="seg">${[['daily', 'Every day'], ['weekly', 'Times a week'], ...(isNew ? [['number', 'Number']] : [])].map(([v, l]) => `<button type="button" data-act="type" data-id="${v}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>` : ''}
     ${goal ? field(goal, `name="goal" inputmode="numeric" required value="${g}"`) : ''}
-    ${k === 'weekly' ? `<fieldset><legend>Times a week</legend><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map(n => `<label><input type="radio" name="goal" value="${n}" ${n === g ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>` : ''}
-    ${k === 'number' ? `${field('Unit, such as kg or hours (optional)', `name="unit" maxlength="12" autocapitalize="off" value="${esc(it.unit)}"`)}<div class="two">${pickOne('Aim for', 'aim', [['least', 'At least'], ['most', 'At most']], it.aim)}${field('Target (optional)', `name="target" inputmode="decimal" value="${val(it.target)}"`)}</div>` : ''}
-    ${k === 'pray' ? '<p class="soft">Prayers stay at the top. Choose your city and adjust times in Settings.</p>' : `<div class="two">${pickOne('Priority', 'level', [1, 2, 3].map(l => [l, LEVELS[l][0]]), it.level)}${pickOne('Best time', 'slot', Object.entries(SLOTS), it.slot)}</div>`}
-    ${own ? pickOne('Part of life', 'area', Object.entries(AREAS), it.area) : ''}
-    ${on || isNew ? field('Count from', `name="start" type="date" required value="${it.start}"`) : ''}
-    <div class="btns"><button class="btn">${isNew ? 'Add' : 'Save'}</button>${isNew ? '' : `${on ? (k === 'pray' ? '' : '<button type="button" class="btn quiet" data-act="stop">Stop counting it for now</button>') : `<button type="button" class="btn quiet" data-act="begin" data-id="${it.id}">Start counting it today</button>`}${k === 'pray' ? '' : '<button type="button" class="btn quiet" data-act="hide">Hide it, keep history</button>'}${own ? '<button type="button" class="btn bad" data-act="delitem" data-confirm="Tap again to delete it and its history">Delete</button>' : ''}`}</div></form>`, { it, isNew });
+    ${k === 'weekly' ? `<fieldset><legend>Times a week</legend><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map(n => `<label><input type="radio" name="goal" value="${n}" ${n === within(g, 1, 7) ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>` : ''}
+    ${k === 'number' ? `<div class="three">${field('Unit', `name="unit" maxlength="12" autocapitalize="off" placeholder="kg" value="${esc(it.unit)}"`)}${pickOne('Aim', 'aim', [['least', 'At least'], ['most', 'At most']], it.aim)}${field('Target', `name="target" inputmode="decimal" placeholder="None" value="${val(it.target)}"`)}</div>` : ''}
+    ${k === 'zikr' ? `<fieldset><legend>Phrases</legend><div id="phrases">${db.phrases.map(phraseRow).join('')}</div><button type="button" class="fold add" data-act="addphrase">${ICON.plus} Add a phrase</button></fieldset>` : ''}
+    ${k === 'workout' ? `<label class="field"><span>Moves, one per line</span><textarea name="moves" rows="7">${esc(db.moves.join('\n'))}</textarea></label>` : ''}
+    <div class="three">${pickOne('Priority', 'level', [1, 2, 3].map(l => [l, LEVELS[l][0]]), it.level)}${pickOne('Best time', 'slot', Object.entries(SLOTS), it.slot)}${pickOne('Area', 'area', Object.entries(AREAS), it.area)}</div>
+    ${it.start && !it.until ? field('Counts from', `name="start" type="date" required value="${it.start}"`) : ''}
+    <div class="btns"><button class="btn">${isNew ? 'Add habit' : 'Save'}</button>${isNew ? '' : `<div class="two"><button type="button" class="btn quiet" data-act="detail" data-id="${it.id}">History</button><button type="button" class="btn bad" data-act="remove">Delete</button></div>`}</div></form>`, { it, isNew });
 }
-const fresh = () => ({ id: '', kind: 'daily', name: '', area: 'mind', level: 3, slot: 'any', goals: [[today, 3]], unit: '', target: null, aim: 'least', start: today, until: null, hidden: false });
+const phraseRow = p => `<div class="ph"><input name="ar" maxlength="200" dir="auto" lang="ar" aria-label="Phrase" value="${esc(p.ar)}"><input name="en" maxlength="80" aria-label="Name" value="${esc(p.en)}"><button type="button" class="icon" data-act="delphrase" aria-label="Remove phrase">${ICON.close}</button></div>`;
+const fresh = () => ({ id: '', kind: 'daily', icon: 'check', name: '', area: 'mind', level: 2, slot: 'any', goals: [[today, 3]], unit: '', target: null, aim: 'least', start: today, until: null, gaps: [], hidden: false });
+function gallery() {
+  const back = db.items.filter(i => i.hidden), names = new Set(ranked().map(i => i.name.toLowerCase()));
+  open('Add a habit', `<button class="btn" data-act="new">Make your own</button>
+  ${back.length ? `<h2>Bring back</h2><div class="chips">${back.map(i => `<button class="chip" data-act="unhide" data-id="${i.id}" data-flip="g:${i.id}">${chip(i.icon, i.area)}${esc(i.name)}</button>`).join('')}</div>` : ''}
+  ${Object.entries(AREAS).map(([a, n]) => { const l = IDEAS.map((x, i) => [x, i]).filter(([x]) => x[1] === a && !names.has(x[0].toLowerCase())); return l.length ? `<h2>${n}</h2><div class="chips">${l.map(([x, i]) => `<button class="chip" data-act="idea" data-id="${i}" data-flip="i:${i}">${chip(x[2], a)}${x[0]}</button>`).join('')}</div>` : ''; }).join('')}
+  <p class="soft" style="margin-top:16px">Tap one to add it. You can change anything about it afterwards.</p>`);
+}
+function widgetSheet() {
+  const on = k => db.widgets.some(w => wKey(w) === k), line = (k, n, d, ic) => `<button class="wrow" data-act="wtoggle" data-id="${k}" aria-pressed="${on(k)}">${ic}<span class="tx"><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span><i>${on(k) ? TICK : ICON.plus}</i></button>`;
+  const y = dlg.open ? dlg.scrollTop : 0;
+  open('Widgets', `<p class="soft">Tap to add or remove.</p><div class="card">${Object.entries(W).filter(([t]) => t !== 'habit' && usable({ t })).map(([t, w]) => line(t, w.n, w.d, '')).join('')}</div><h2>One habit each</h2><div class="card">${ranked().filter(i => i.kind !== 'pray').map(i => line('habit:' + i.id, esc(i.name), '', chip(i.icon, i.area))).join('')}</div>`, { widgets: true });
+  dlg.scrollTop = y;
+}
+function kindSheet() {
+  open('What kind of day is it?', `<div class="card">${[['', 'Normal day', 'Your full targets'], ['low', 'Low energy', `Prayers plus small versions: ${goalAt(item('zikr'), today)} zikr, 1 page, one set of athkar`], ['pause', 'Paused', 'Ill or travelling. Only prayers count']].map(([k, n, d]) => `<button class="wrow" data-act="mode" data-id="${k}" aria-pressed="${(db.mode[sel] || '') === k}"><span class="tx"><b>${n}</b><small>${d}</small></span><i>${(db.mode[sel] || '') === k ? TICK : ''}</i></button>`).join('')}</div>`);
+}
 function setGoal(it, v) { const l = it.goals.at(-1); if (l[1] === v) return; if (l[0] >= today) l[1] = v; else it.goals.push([today, v]); }
 function numForm(it, k, back) {
   const v = db.log[it.id]?.[k];
@@ -572,14 +723,14 @@ function detail(it, month, range) {
     <div class="cal">${c}</div><p class="soft" style="margin-top:10px">${isTick(it) ? 'Tap a day to change it.' : 'Tap a day to open it.'}</p>`;
   }
   const top = dlg.open ? dlg.scrollTop : 0, f = dlg.contains(document.activeElement) ? { ...document.activeElement.dataset } : {};
-  open(esc(it.name), h + `<div class="btns"><button class="btn quiet" data-act="edit" data-id="${it.id}">Edit</button></div>`, { it, month, range });
+  open(esc(it.name), h, { it, month, range }, false, it.id);
   dlg.scrollTop = top;
   if (f.act) [...dlg.querySelectorAll(`[data-act="${f.act}"]`)].find(e => e.dataset.id === f.id)?.focus({ preventScroll: true });
 }
 let plot = null;
 function numberDetail(it, range) {
   const log = db.log[it.id] || {}, all = Object.keys(log).sort();
-  if (!all.length) return '<div class="empty"><p class="soft">No entries yet. Log one on the Now tab and the graph starts here.</p></div>';
+  if (!all.length) return '<div class="empty"><p class="soft">No entries yet. Log one from the dashboard and the graph starts here.</p></div>';
   const ks = range === 'all' ? all : all.filter(k => k > add(today, -range)), month = all.filter(k => k > add(today, -30)), last = log[all.at(-1)], diff = last - log[all[0]];
   let h = `<div class="stats"><div><b>${nice(last)}</b><span>latest${it.unit ? ', ' + esc(it.unit) : ''}</span></div><div><b>${month.length ? nice(sum(month.map(k => log[k])) / month.length) : '–'}</b><span>average, last 30 days</span></div><div><b>${diff > 0 ? '+' : ''}${nice(diff)}</b><span>since first entry</span></div></div>`;
   if (it.target !== null) h += `<p class="soft" style="margin-bottom:12px">Target of at ${it.aim} ${unit(it.target, it.unit)} met in ${all.filter(k => hit(it, log[k])).length} of ${plural(all.length, 'entry')}.</p>`;
@@ -596,7 +747,7 @@ function numberDetail(it, range) {
     plot = { pts, unit: it.unit };
     h += `<p class="readout" id="read" style="margin-bottom:0">Latest: ${unit(z.v, it.unit)}, ${fmt(z.k)}</p><svg class="chart" viewBox="0 0 340 174" role="img" aria-label="Line graph of ${esc(it.name)}. The entries are listed below.">${g}<path class="l" d="M${pts.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}"/><line class="x" id="cross" y1="${T}" y2="${B}" visibility="hidden"/><circle class="p" id="dot" r="5" cx="${z.x}" cy="${z.y}"/><text x="${L}" y="169">${fmt(ks[0])}</text><text x="${R}" y="169" text-anchor="end">${fmt(z.k)}</text></svg>`;
   } else h += `<p class="soft" style="margin:16px 0">The graph needs at least two entries in this period.</p>`;
-  return h + `<h2>Entries</h2><div class="list">${ks.slice().reverse().map(k => `<button class="row plain" style="width:100%;min-height:50px" data-act="editnum" data-id="${k}"><span style="flex:1">${fmt(k, SHORT)}</span><span class="value">${unit(log[k], it.unit)}</span></button>`).join('')}</div>`;
+  return h + `<h2>Entries</h2><div class="card">${ks.slice().reverse().map(k => `<button class="rowp" style="width:100%;min-height:50px" data-act="editnum" data-id="${k}"><span style="flex:1">${fmt(k, SHORT)}</span><span class="value">${unit(log[k], it.unit)}</span></button>`).join('')}</div>`;
 }
 dlg.addEventListener('pointermove', scrub); dlg.addEventListener('pointerdown', scrub);
 function scrub(e) {
@@ -619,11 +770,11 @@ function setupSheet() {
 function settings() {
   const t = times(today);
   open('Settings', `<div class="btns" style="margin-top:0"><button class="btn quiet" data-act="setup">City, subjects and exam date</button></div>
-    ${t ? `<h2>Prayer times today</h2><p class="soft">Egyptian General Authority of Survey method for ${esc(db.place.name)}. Usually within 2 minutes. If your mosque or athkar app differs, adjust it here.</p><div class="list" style="margin-top:10px">${PRAYERS.map((p, i) => `<div class="row plain" style="min-height:56px"><span style="flex:1"><strong>${p}</strong> <span class="soft">${clock(t.p[i])}</span></span><button class="icon" data-act="adj" data-id="${i}|-1" aria-label="${p} one minute earlier">${svg('<path d="M6 12h12"/>')}</button><span class="value" style="min-width:3.4em;text-align:center">${db.adj[i] > 0 ? '+' : ''}${db.adj[i]} min</span><button class="icon" data-act="adj" data-id="${i}|1" aria-label="${p} one minute later">${svg('<path d="M12 6v12M6 12h12"/>')}</button></div>`).join('')}</div>` : ''}
+    ${t ? `<h2>Prayer times today</h2><p class="soft">Egyptian General Authority of Survey method for ${esc(db.place.name)}. Usually within 2 minutes. If your mosque or athkar app differs, adjust it here.</p><div class="card" style="margin-top:10px">${PRAYERS.map((p, i) => `<div class="rowp" style="min-height:56px"><span style="flex:1"><strong>${p}</strong> <span class="soft">${clock(t.p[i])}</span></span><button class="icon" data-act="adj" data-id="${i}|-1" aria-label="${p} one minute earlier">${svg('<path d="M6 12h12"/>')}</button><span class="value" style="min-width:3.4em;text-align:center">${db.adj[i] > 0 ? '+' : ''}${db.adj[i]} min</span><button class="icon" data-act="adj" data-id="${i}|1" aria-label="${p} one minute later">${svg('<path d="M12 6v12M6 12h12"/>')}</button></div>`).join('')}</div>` : ''}
     <h2>Your data</h2><p>Everything you enter is stored only on this phone. Deleting the app deletes it too, so save a backup now and then.</p>
     <p class="soft" style="margin-top:8px">Last backup: ${db.backup ? fmt(db.backup, { day: 'numeric', month: 'long', year: 'numeric' }) : 'never'}. Offline: <span id="off">checking</span>.</p>
     <div class="btns"><button class="btn" data-act="backup">Save a backup file</button><button class="btn quiet" data-act="restore">Restore from a backup</button></div><input type="file" id="file" accept=".json,application/json" hidden>
-    <p class="soft" style="margin-top:18px">A day runs from Fajr to Fajr, so Isha or qiyam after midnight counts for the evening before. Version 2.</p>`);
+    <p class="soft" style="margin-top:18px">A day runs from Fajr to Fajr, so Isha or qiyam after midnight counts for the evening before. Version 3.</p>`);
   const say = t => { const o = $('#off'); if (o) o.textContent = t; };
   if (!('serviceWorker' in navigator)) say('not supported in this browser');
   else navigator.serviceWorker.getRegistration().then(r => say(r?.active ? 'ready' : 'not ready yet, stay online for a moment'));
@@ -643,47 +794,81 @@ dlg.addEventListener('change', async e => {
   open('Restore backup?', `<p>This replaces everything in the app now with the backup file.</p><div class="btns"><button class="btn" data-act="dorestore">Replace with backup</button><button class="btn quiet" data-act="close">Cancel</button></div>`, { d });
 });
 let toastT;
-function toast(t) { (dlg.open ? dlg : document.body).append(toastEl); toastEl.textContent = t; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+function toast(t, undo = null) {
+  (dlg.open ? dlg : document.body).append(toastEl); before = undo; toastEl.innerHTML = `<span>${esc(t)}</span>${undo ? '<button data-act="undo">Undo</button>' : ''}`;
+  toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => { toastEl.classList.remove('show'); before = null; }, undo ? 5000 : 2200);
+}
+// Runs a change and offers to take it back.
+function undoable(text, fn) { const snap = JSON.stringify(db); fn(); if (save()) toast(text, snap); }
 
 /* ---------- actions ---------- */
 const goal = id => db.goals.find(g => g.id === id);
 const flip = (it, k) => { const l = logOf(it.id); if (l[k]) delete l[k]; else l[k] = 1; save(); };
-const go = (t, k) => { tab = t; if (k) sel = k; if (dlg.open) close(); else render(); scrollTo(0, 0); };
-function move(id, dir) {
-  const a = db.items, it = item(id), g = a.filter(i => i.level === it.level && !i.hidden && i.id !== 'pray'), n = g[g.indexOf(it) + dir];
-  if (n) { const i = a.indexOf(it), j = a.indexOf(n); [a[i], a[j]] = [a[j], a[i]]; }
-  else { const l = it.level + dir; if (l < 1 || l > 3) return; it.level = l; a.splice(a.indexOf(it), 1); if (dir < 0) a.push(it); else a.unshift(it); }
-  save(); render();
+const go = (t, k, slide = 0) => { tab = t; editing = false; if (k) sel = k; if (dlg.open) close(); else render(slide); scrollTo(0, 0); };
+const redraw = () => dlg.open ? close() : render();
+// The round button on every habit: finishes it for the day in one tap, or clears it.
+function complete(it, k) {
+  const l = logOf(it.id), g = goalAt(it, k);
+  if (it.kind === 'zikr') { const z = zlog(k); if (low(k)) z[0] += Math.max(0, g - sum(z)); l[k] = low(k) ? z : z.map(n => Math.max(n, g)); return 'Zikr done'; }
+  if (it.kind === 'quran') { addPages((low(k) ? 1 : g) - (l[k] || 0)); return 'Pages added'; }
+  if (it.kind === 'athkar') { const o = l[k] ||= {}, late = k === today && ['evening', 'night'].includes(period()), w = athkarDone(o.m, 'm') ? 'e' : athkarDone(o.e, 'e') ? 'm' : late ? 'e' : 'm'; o[w] = 1; return `${w === 'm' ? 'Morning' : 'Evening'} athkar done`; }
+  if (it.kind === 'study') { const nx = studyNext()[0], m = low(k) ? 10 : 25; (l[k] ||= []).push({ s: nx?.s.id || '', m }); return `${m} min${nx ? ` of ${nx.s.name}` : ''} logged`; }
+  if (it.kind === 'read') { l[k] = { n: g, t: '', b: db.book }; return 'Reading done'; }
+  l[k] = 1; return `${it.name} done`;
 }
+function clearDay(it, k) { if (it.kind === 'quran') addPages(-(db.log.quran?.[k] || 0)); else delete logOf(it.id)[k]; return `${it.name} cleared`; }
+function power(it, on) {
+  if (on) { if (!it.start) it.start = today; else if (it.until) { if (it.until < today) it.gaps.push([it.until, today]); it.until = null; } }
+  else if (it.start >= today) it.start = null; else it.until = today;
+}
+let from = null; // where the last tap happened, for the sparks
 const ACT = {
-  tab: id => { sel = today; wk = today; go(id); }, today: () => go('now', today), open: k => go('now', k),
-  wk: n => { wk = add(wk, +n); if (wk > today) wk = today; render(); }, cell: k => { cell = k; render(); },
-  mode: m => { if (m) db.mode[sel] = m; else delete db.mode[sel]; save(); render(); if (m === 'low') scrollTo(0, 0); },
-  toggle: id => { flip(item(id), sel); if (dlg.open) close(); else render(); },
-  pray: i => { i = +i; const t = times(sel), n = Date.now(); if (sel === today && !prayerLog(sel)[i] && t && n >= t.p[i] && n < t.ends[i]) { setPrayer(sel, i, P_ON); render(); toast(`${prayerName(i, sel)} on time`); } else praySheet(i); },
+  undo: () => { if (!before) return; const d = clean(JSON.parse(before)); before = null; if (d) db = d; save(); toastEl.classList.remove('show'); redraw(); },
+  tab: id => { const a = TABS.findIndex(t => t[0] === tab), b = TABS.findIndex(t => t[0] === id); sel = today; wk = today; go(id, null, Math.sign(b - a)); },
+  today: () => go('home', today), open: k => go('home', k), day: k => { sel = k; render(); }, view: v => { view = v; render(); }, fold: () => { showDone = !showDone; render(); },
+  wk: n => { wk = add(wk, +n); if (wk > today) wk = today; render(); }, cell: k => { cell = k; render(); }, kind: kindSheet,
+  mode: m => { if (m) db.mode[sel] = m; else delete db.mode[sel]; save(); close(); },
+  tick: id => {
+    const it = item(id), was = done(it, sel), full = dayScore(sel).part;
+    if (it.kind === 'number' && !was) return numForm(it, sel);
+    const snap = JSON.stringify(db), text = was ? clearDay(it, sel) : complete(it, sel); if (!save()) return; render();
+    const all = dayScore(sel).part === 1 && full < 1; toast(all ? 'Everything is done for the day' : text, snap);
+    if (!was) burst(from, all ? 28 : 10, tint(it));
+  },
+  use: id => { const it = item(id), f = { zikr: () => zikrSheet(), quran: quranSheet, athkar: () => athkarSheet(), study: () => studySheet(), read: readSheet, workout: () => workoutSheet() }[it.kind]; if (f) f(); else if (it.kind === 'number') numForm(it, sel); else detail(it); },
+  editdash: () => { editing = !editing; render(); scrollTo(0, 0); }, widgets: widgetSheet, wreset: () => undoable('Layout reset', () => { db.widgets = DASH(); render(); }),
+  wtoggle: k => { const i = db.widgets.findIndex(w => wKey(w) === k); if (i >= 0) db.widgets.splice(i, 1); else { const [t, h] = k.split(':'); db.widgets.push(h ? { t, h, w: 0 } : { t, w: 0 }); } save(); widgetSheet(); },
+  wdel: k => undoable('Widget removed', () => { db.widgets = db.widgets.filter(w => wKey(w) !== k); render(); }), wsize: k => { const w = db.widgets.find(w => wKey(w) === k); w.w = w.w ? 0 : 1; save(); render(); },
+  gallery, idea: i => { const [name, area, icon, kind = 'daily', g = 1, u = '', t = null] = IDEAS[i]; undoable(`${name} added`, () => { const it = { ...fresh(), id: uid(), name, area, icon, kind, goals: [[today, g]] }; if (kind === 'number') { it.unit = u; it.target = t; } db.items.push(it); gallery(); }); },
+  power: id => { const it = item(id); power(it, !isOn(it)); save(); render(); }, begin: id => { const it = item(id); power(it, true); db.snooze = null; save(); toast(`${it.name} is on`); redraw(); },
+  pray: i => { i = +i; const t = times(sel), n = Date.now(); if (sel === today && !prayerLog(sel)[i] && t && n >= t.p[i] && n < t.ends[i]) { const r = from; undoable(`${prayerName(i, sel)} on time`, () => { setPrayer(sel, i, P_ON); render(); }); burst(r, 14, 'var(--mark)'); } else praySheet(i); },
   setpray: s => { setPrayer(sel, sheet.i, +s); close(); }, owed: owedSheet,
   settle: x => { const [k, i, s] = x.split('|'); setPrayer(k, +i, +s); owedSheet(); },
   allprayed: () => { owed().filter(x => !x.s).forEach(x => setPrayer(x.k, x.i, P_ON)); owedSheet(); },
-  zikr: () => zikrSheet(), zpick: i => zikrSheet(+i), ztap: () => zikrAdd(1), zback: () => zikrAdd(-1), zfull: () => zikrAdd(goalAt(item('zikr'), sel) - (db.log.zikr?.[sel]?.[sheet.i] || 0)),
-  page: () => { if (done(item('quran'), sel)) return quranSheet(); addPages(1); render(); }, quran: quranSheet, pages: n => { addPages(+n); quranSheet(); },
+  zpick: i => zikrSheet(+i), ztap: () => zikrTap(1), zback: () => zikrTap(-1), zfull: () => zikrTap(goalAt(item('zikr'), sel) - zlog(sel)[sheet.i]),
+  ztile: () => { const l = zlog(sel), g = goalAt(item('zikr'), sel), i = l.findIndex(n => n < g); if (i < 0) return zikrSheet(0); zikrAdd(i, 1); render(); const b = $('.t-zikr .big b'); if (b) move(b, [{ transform: 'scale(1.25)' }, { transform: 'none' }], 160); },
+  addphrase: () => { $('#phrases').insertAdjacentHTML('beforeend', phraseRow({ ar: '', en: '' })); $('#phrases').lastElementChild.querySelector('input').focus(); }, delphrase: (_, b) => { if ($('#phrases').children.length > 1) b.closest('.ph').remove(); else toast('Keep at least one phrase'); },
+  addpage: () => { addPages(1); render(); }, quran: quranSheet, pages: n => { addPages(+n); quranSheet(); },
   athkar: () => athkarSheet(), athopen: w => athkarSheet(w), atap: athkarTap, amove: n => { athkarSheet(sheet.w, sheet.i + +n); dlg.scrollTop = 0; }, english: () => { db.english = !db.english; save(); athkarSheet(sheet.w, sheet.i); },
   aall: () => { const { w } = sheet, l = logOf('athkar')[sel] ||= {}; if (athkarDone(l[w], w)) { delete l[w]; if (!Object.keys(l).length) delete db.log.athkar[sel]; save(); athkarSheet(w, 0); } else { l[w] = 1; save(); close(); } },
   study: () => studySheet(), subj: id => { sheet.subj = id; const s = dlg.scrollTop; studySheet(); dlg.scrollTop = s; }, start: m => { unlockAudio(); db.timer = { at: Date.now(), m: +m, s: sheet.subj || '', day: sel }; save(); timerSheet(); },
+  quick: () => { if (!db.timer) { unlockAudio(); db.timer = { at: Date.now(), m: 25, s: studyNext()[0]?.s.id || '', day: sel }; save(); } timerSheet(); },
   finish: m => { const t = db.timer; db.timer = null; if (+m > 0) logStudy(t.day, t.s, +m); else save(); close(); }, cancel: () => { db.timer = null; save(); close(); },
-  unstudy: i => { const l = db.log.study[sel]; l.splice(+i, 1); if (!l.length) delete db.log.study[sel]; save(); studySheet(); }, raise: () => { const it = item('study'); setGoal(it, goalAt(it, today) + 2); save(); studySheet(); },
+  unstudy: i => undoable('Session removed', () => { const l = db.log.study[sel]; l.splice(+i, 1); if (!l.length) delete db.log.study[sel]; studySheet(); }), raise: () => { const it = item('study'); setGoal(it, goalAt(it, today) + 2); save(); studySheet(); },
+  toggle: id => { flip(item(id), sel); redraw(); },
   workout: () => workoutSheet(), wstart: () => { unlockAudio(); workoutSheet(true); }, wpause: () => { sheet.on = !sheet.on; dlg.querySelector('[data-act=wpause]').textContent = sheet.on ? 'Pause' : 'Continue'; }, wskip: () => { sheet.t = (Math.floor(sheet.t / MOVE) + 1) * MOVE; },
-  read: () => readSheet(), unread: () => { delete db.log.read[sel]; save(); close(); },
-  num: id => numForm(item(id), sel), detail: id => detail(item(id)), calday: k => { flip(sheet.it, k); detail(sheet.it, sheet.month); },
+  unread: () => { delete db.log.read[sel]; save(); close(); },
+  detail: id => detail(item(id)), calday: k => { flip(sheet.it, k); detail(sheet.it, sheet.month); },
   month: n => { const d = toDate(sheet.month + '-01'); d.setUTCMonth(d.getUTCMonth() + +n); detail(sheet.it, toKey(d).slice(0, 7)); },
   range: r => detail(sheet.it, null, r), editnum: k => numForm(sheet.it, k, sheet.range), clearnum: () => { delete db.log[sheet.it.id][sheet.k]; save(); after(); },
-  edit: id => itemForm(item(id)), new: () => itemForm(fresh(), true), up: id => move(id, -1), down: id => move(id, 1),
-  type: t => { const f = dlg.querySelector('form').elements; itemForm({ ...sheet.it, name: f.name.value, area: f.area.value, level: +f.level.value, slot: f.slot.value, start: f.start.value || today, kind: t }, true); dlg.querySelector(`[data-id="${t}"]`).focus(); },
-  begin: id => { const it = item(id); it.start = today; it.until = null; db.snooze = null; save(); toast(`${it.name} counts from today`); if (dlg.open) close(); else render(); },
-  stop: () => { sheet.it.until = today; save(); close(); }, snooze: () => { db.snooze = add(today, 7); save(); render(); },
-  hide: () => { sheet.it.hidden = true; sheet.it.until ||= today; save(); close(); toast('Hidden. Bring it back from Priorities.'); }, unhide: id => { item(id).hidden = false; save(); render(); },
-  delitem: () => { const { it } = sheet; db.items = db.items.filter(i => i !== it); delete db.log[it.id]; save(); close(); toast('Deleted'); },
-  goal: id => goalForm(goal(id)), goaladd: id => goalAdd(goal(id)), goaltoggle: id => { const g = goal(id); g.value = g.value >= 1 ? 0 : 1; save(); render(); },
-  delgoal: () => { const { g } = sheet; db.goals = db.goals.filter(x => x !== g); save(); close(); toast('Deleted'); },
+  edit: id => itemForm(item(id)), new: () => itemForm(fresh(), true),
+  type: t => { const f = dlg.querySelector('form').elements, it = sheet.it; itemForm({ ...it, name: f.name.value, icon: f.icon.value, area: f.area.value, level: +f.level.value, slot: f.slot.value, start: f.start?.value || it.start, kind: t }, sheet.isNew); dlg.querySelector(`.seg [data-id="${t}"]`).focus(); },
+  remove: () => { const id = sheet.it.id, it = item(id); undoable(`${it.name} deleted`, () => {
+    if (BUILTIN.some(b => b.id === id)) { it.hidden = true; if (isOn(it)) power(it, false); } else { db.items = db.items.filter(i => i !== it); delete db.log[id]; db.widgets = db.widgets.filter(w => w.h !== id); }
+    close(); }); },
+  unhide: id => undoable(`${item(id).name} is back`, () => { const it = item(id); it.hidden = false; power(it, true); gallery(); }), snooze: () => { db.snooze = add(today, 7); save(); render(); },
+  goal: id => goalForm(goal(id)), goaladd: id => goalAdd(goal(id)), goaltoggle: id => { const g = goal(id); g.value = g.value >= 1 ? 0 : 1; save(); render(); if (g.value) burst(from, 14); },
+  delgoal: () => { const { g } = sheet; undoable('Goal deleted', () => { db.goals = db.goals.filter(x => x !== g); close(); }); },
   setup: setupSheet, adj: x => { const [i, n] = x.split('|').map(Number); db.adj[i] = within(db.adj[i] + n, -60, 60); timeCache.clear(); save(); const s = dlg.scrollTop; settings(); dlg.scrollTop = s; },
   settings, backup, close, restore: () => $('#file').click(),
   dorestore: () => { db = sheet.d; timeCache.clear(); if (save()) toast('Backup restored'); today = sel = wk = appDay(); close(); }
@@ -692,7 +877,7 @@ function after() { const { it, back } = sheet; if (back) detail(it, null, back);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   if (b.dataset.confirm && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = b.dataset.confirm; return; }
-  ACT[b.dataset.act](b.dataset.id);
+  from = b.getBoundingClientRect(); ACT[b.dataset.act](b.dataset.id, b);
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'note') return;
@@ -719,15 +904,18 @@ const FORM = {
     save(); close();
   },
   item(f) {
-    const { it, isNew } = sheet, o = {};
-    if (f.name) { o.name = f.name.value.trim(); if (!o.name) return bad(f.name, 'Give it a name'); }
+    const { isNew } = sheet, it = isNew ? sheet.it : item(sheet.it.id), k = sheet.it.kind, o = { kind: k, name: f.name.value.trim(), icon: f.icon.value, level: +f.level.value, slot: f.slot.value, area: f.area.value };
+    if (!o.name) return bad(f.name, 'Give it a name');
     if (f.start) { o.start = f.start.value; if (!isKey(o.start)) return bad(f.start, 'Choose a date'); }
-    if (f.level) { o.level = +f.level.value; o.slot = f.slot.value; }
-    if (f.area) o.area = f.area.value;
-    if (it.kind === 'number') { o.unit = f.unit.value.trim(); o.aim = f.aim.value; o.target = optional(f.target); if (o.target === undefined) return bad(f.target, 'The target must be a number'); }
-    let g = null; if (f.goal) { g = it.kind === 'weekly' ? +f.goal.value : whole(f.goal, 1, it.kind === 'zikr' ? 1000 : 60); if (g === null) return; }
+    if (k === 'number') { o.unit = f.unit.value.trim(); o.aim = f.aim.value; o.target = optional(f.target); if (o.target === undefined) return bad(f.target, 'The target must be a number'); }
+    let g = null; if (f.goal) { g = k === 'weekly' ? +f.goal.value : whole(f.goal, 1, k === 'zikr' ? 1000 : 60); if (g === null) return; }
+    if (k === 'zikr') {
+      const ph = [...$('#phrases').children].map(r => ({ ar: r.children[0].value.trim(), en: r.children[1].value.trim() })).filter(p => p.ar || p.en).slice(0, 12); if (!ph.length) return toast('Keep at least one phrase');
+      if (db.log.zikr?.[today]) { const l = zlog(today); db.log.zikr[today] = ph.map(p => l[db.phrases.findIndex(q => q.ar === p.ar && q.en === p.en)] || 0); } db.phrases = ph; // today's counts stay with their phrase
+    }
+    if (k === 'workout') { const m = f.moves.value.split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 30); if (!m.length) return bad(f.moves, 'Keep at least one move'); db.moves = m; }
     if (isNew) db.items.push({ ...it, ...o, id: uid(), goals: [[o.start, g || 1]] }); else { Object.assign(it, o); if (g) setGoal(it, g); }
-    save(); close();
+    const ok = save(); close(); if (ok) toast(isNew ? `${o.name} added` : 'Saved');
   },
   async setup(f) {
     const city = f.city.value, names = f.subjects.value.split('\n').map(s => s.trim().slice(0, 40)).filter(Boolean).slice(0, 20), exam = f.exam.value, week = +f.week.value;
@@ -746,7 +934,7 @@ document.addEventListener('submit', e => { e.preventDefault(); FORM[e.target.dat
 // Keeps the clock current, and moves to the new day at Fajr if the app stayed open.
 function refresh() {
   const t = appDay(); if (t !== today) { if (sel === today) sel = t; if (wk === today) wk = t; today = t; }
-  if (!dlg.open && !document.hidden && document.activeElement?.id !== 'note') render();
+  if (!dlg.open && !dragging && !editing && !document.hidden && document.activeElement?.id !== 'note') render();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake = null; if (sheet?.timer || sheet?.phase) awake(true); refresh(); } });
 setInterval(refresh, 30000);
@@ -756,4 +944,5 @@ const vv = window.visualViewport;
 if (vv) { const fit = () => document.documentElement.style.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px'); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
+db = load(); today = sel = wk = appDay();
 render();

@@ -1,7 +1,7 @@
 // Saves the app's files on the phone so it opens with no internet.
 // Change VERSION whenever any file changes, or phones keep the old copy.
 const PREFIX = 'tally-app-';
-const VERSION = PREFIX + '2';
+const VERSION = PREFIX + '3';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'adhan.js', 'data.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
