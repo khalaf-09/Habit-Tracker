@@ -73,3 +73,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Surah names and page data match Tanzil metadata, https://tanzil.net (CC BY 3.0).
+
+4. Prayer texts and translations from Hisn al-Muslim (Fortress of the Muslim), by Sa'id al-Qahtani, via https://github.com/wafaaelmaandy/Hisn-Muslim-Json
+5. quran-json (text and translation of Al-Fatihah and Al-Ikhlas), https://github.com/risan/quran-json (CC BY 4.0)

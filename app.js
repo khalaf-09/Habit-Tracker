@@ -27,6 +27,7 @@ const within = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICON = {
   home: svg('<path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/>'), habits: svg('<path d="M4 6.5l1.5 1.5L8 5M4 16.5l1.5 1.5L8 15M12 7h8M12 17h8"/>'), stats: svg('<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>'),
+  sections: svg('<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>'), cal: svg('<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>'),
   gear: svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), pen: svg('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),
   left: svg('<path d="M15 5l-7 7 7 7"/>'), right: svg('<path d="M9 5l7 7-7 7"/>'), close: svg('<path d="M6 6l12 12M18 6L6 18"/>'), down: svg('<path d="M6 9l6 6 6-6"/>'),
   grip: '<svg class="gr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>'
@@ -63,16 +64,17 @@ const BUILTIN = [ // in priority order
   { id: 'qiyam', icon: 'moon', kind: 'daily', name: 'Qiyam, 2 rakaat', area: 'faith', level: 3, slot: 'night', goal: 1 },
   { id: 'read', icon: 'bulb', kind: 'read', name: 'Read a chapter', area: 'mind', level: 3, slot: 'night', goal: 1 },
   { id: 'run', icon: 'bolt', kind: 'weekly', name: 'Run 5 km', area: 'body', level: 3, slot: 'day', goal: 2 },
-  { id: 'workout', icon: 'gym', kind: 'workout', name: 'Morning workout', area: 'body', level: 3, slot: 'morning', goal: 1 }
+  { id: 'workout', icon: 'gym', kind: 'workout', name: 'Workout', area: 'body', level: 3, slot: 'any', goal: 4 },
+  { id: 'water', icon: 'drop', kind: 'water', name: 'Water', area: 'body', level: 2, slot: 'any', goal: 3000, first: 1 }
 ];
 const IDEAS = [ // one-tap habits to add
   ['Sunnah prayers', 'faith', 'mosque'], ['Duha prayer', 'faith', 'sun'], ['Surah Al-Kahf', 'faith', 'book', 'weekly', 1], ['Fasting', 'faith', 'moon', 'weekly', 2], ['Sadaqah', 'faith', 'coin', 'weekly', 1], ['Dua', 'faith', 'heart'],
-  ['Gym', 'body', 'gym', 'weekly', 3], ['Stretch', 'body', 'leaf'], ['Drink water', 'body', 'drop'], ['Eat well', 'body', 'food'], ['Sleep before 12', 'body', 'bed'], ['Sleep hours', 'body', 'bed', 'number', 1, 'hours', 8], ['Weight', 'body', 'scale', 'number', 1, 'kg'],
+  ['Gym', 'body', 'gym', 'weekly', 3], ['Stretch', 'body', 'leaf'], ['Eat well', 'body', 'food'], ['Sleep before 12', 'body', 'bed'], ['Sleep hours', 'body', 'bed', 'number', 1, 'hours', 8], ['Weight', 'body', 'scale', 'number', 1, 'kg'],
   ['No phone in bed', 'mind', 'phone'], ['Journal', 'mind', 'pen'], ['Family time', 'mind', 'people'], ['Learn something new', 'mind', 'bulb'], ['Homework done', 'school', 'pen'], ['Flashcards', 'school', 'cap'], ['Past paper', 'school', 'clock', 'weekly', 1]
 ];
-const DASH = () => ['prayers', 'score', 'balance', 'list', 'trend', 'quran', 'exam'].map(t => ({ t, w: t === 'trend' ? 1 : 0 }));
-const KINDS = ['pray', 'zikr', 'quran', 'athkar', 'study', 'read', 'workout', 'daily', 'weekly', 'number'];
-const isWeekly = it => it.kind === 'weekly' || it.kind === 'study';
+const DASH = () => ['prayers', 'score', 'water', 'list', 'agenda', 'balance', 'streaks', 'trend', 'quran', 'exam'].map(t => ({ t, w: t === 'trend' ? 1 : 0 }));
+const KINDS = ['pray', 'zikr', 'quran', 'athkar', 'study', 'read', 'workout', 'water', 'daily', 'weekly', 'number'];
+const isWeekly = it => ['weekly', 'study', 'workout'].includes(it.kind);
 const isTick = it => ['daily', 'weekly', 'workout'].includes(it.kind);
 
 /* ---------- storage ---------- */
@@ -80,7 +82,7 @@ const KEY = 'tally-tracker-v1'; // kept from the first version so existing data 
 function blank() {
   const d = calendarDay(), start = d < '2027-01-01' ? '2027-01-01' : d;
   return { v: 2, created: d, backup: null, setup: false, place: null, adj: [0, 0, 0, 0, 0], week: 0, exam: null, subjects: [], english: true, snooze: null, timer: null, book: '',
-    quran: { page: 0, rounds: 0 }, items: BUILTIN.map(({ first, goal, ...b }) => ({ ...b, goals: [[start, goal]], start: first ? start : null, until: null, gaps: [], hidden: false })), widgets: DASH(), phrases: ZIKR.map(([ar, en]) => ({ ar, en })), moves: [...MOVES], log: {}, mode: {}, goals: [], notes: {} };
+    quran: { page: 0, rounds: 0 }, items: BUILTIN.map(({ first, goal, ...b }) => ({ ...b, goals: [[start, goal]], start: first ? start : null, until: null, gaps: [], hidden: false })), widgets: DASH(), phrases: ZIKR.map(([ar, en]) => ({ ar, en })), moves: [...MOVES], log: {}, mode: {}, goals: [], notes: {}, ...lifeBlank() };
 }
 // Rebuilds data field by field, so a damaged or edited backup can't break the app. Returns null if it isn't ours.
 function clean(d) {
@@ -93,7 +95,7 @@ function clean(d) {
   const text = (a, n, max) => (Array.isArray(a) ? a : []).map(x => str(x, n).trim()).filter(Boolean).slice(0, max);
   const ph = (Array.isArray(d.phrases) ? d.phrases : []).map(p => ({ ar: str(p?.ar, 200).trim(), en: str(p?.en, 80).trim() })).filter(p => p.ar || p.en).slice(0, 12), mv = text(d.moves, 60, 30);
   if (ph.length) out.phrases = ph; if (mv.length) out.moves = mv;
-  const old = d.v === 1, items = [];
+  const old = d.v === 1, fromV3 = d.v === 2 && !d.set, items = [];
   if (old) BUILTIN.forEach(b => ids.add(b.id));
   for (const i of d.items) {
     if (!i) continue;
@@ -102,9 +104,10 @@ function clean(d) {
     const it = { id: id(i.id), kind, name: str(i.name, 60) || 'Untitled', area: pick(i.area, AREAS, /exercise|gym|run|swim|sport|walk|weight|sleep/i.test(i.name) ? 'body' : 'mind'),
       level: int(i.level, 1, 3, 2), slot: pick(i.slot, SLOTS, 'any'), start: key(i.start), until: key(old ? i.archived : i.until), hidden: old ? !!i.archived : !!i.hidden,
       icon: pick(i.icon, GLYPH, base?.icon || 'check'), gaps: (Array.isArray(i.gaps) ? i.gaps : []).filter(x => Array.isArray(x) && isKey(x[0]) && isKey(x[1])).map(x => [x[0], x[1]]) };
-    const g = (Array.isArray(i.goals) ? i.goals : []).filter(x => Array.isArray(x) && isKey(x[0]) && num(x[1]) > 0).map(x => [x[0], int(x[1], 1, 1000, 1)]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    const g = (Array.isArray(i.goals) ? i.goals : []).filter(x => Array.isArray(x) && isKey(x[0]) && num(x[1]) > 0).map(x => [x[0], int(x[1], 1, kind === 'water' ? 20000 : 1000, 1)]).sort((a, b) => a[0] < b[0] ? -1 : 1);
     it.goals = g.length ? g : [[it.start || out.created, old ? int(i.per, 1, 7, 1) : base?.goal || 1]];
     if (kind === 'number') { it.unit = str(i.unit, 12); it.target = num(i.target); it.aim = i.aim === 'most' ? 'most' : 'least'; }
+    if (fromV3 && it.id === 'workout') { it.goals = [[it.start || out.created, 4]]; if (it.name === 'Morning workout') { it.name = 'Workout'; it.slot = 'any'; } } // now four times a week instead of daily
     items.push(it);
     const log = out.log[it.id] = {};
     for (const [k, v] of Object.entries((d.log && d.log[i.id]) || {})) {
@@ -113,6 +116,7 @@ function clean(d) {
       if (kind === 'pray') log[k] = PRAYERS.map((_, n) => int(list[n], 0, 5, 0));
       else if (kind === 'zikr') log[k] = (list.length ? list.slice(0, 12) : out.phrases).map(n => int(n, 0, 99999, 0));
       else if (kind === 'quran') { const n = int(v, 0, 604, 0); if (n) log[k] = n; }
+      else if (kind === 'water') { const n = int(v, 0, 20000, 0); if (n) log[k] = n; }
       else if (kind === 'athkar') { const o = {}; for (const w of ['m', 'e']) if (v[w] === 1) o[w] = 1; else if (Array.isArray(v[w])) o[w] = athkarSet(w).map((_, n) => int(v[w][n], 0, 100, 0)); log[k] = o; }
       else if (kind === 'study') { const a = list.filter(x => x && num(x.m) > 0).map(x => ({ s: str(x.s, 40), m: int(x.m, 1, 1440, 1) })); if (a.length) log[k] = a; }
       else if (kind === 'read') log[k] = { n: int(v.n, 0, 99, 1), t: str(v.t, 300), b: str(v.b, 80) };
@@ -127,6 +131,8 @@ function clean(d) {
   if (Array.isArray(d.widgets)) {
     const had = new Set(); out.widgets = [];
     for (const w of d.widgets) if (w && Object.hasOwn(W, w.t) && (w.t !== 'habit' || out.items.some(i => i.id === w.h))) { const o = { t: w.t, w: w.w ? 1 : 0 }; if (w.t === 'habit') o.h = w.h; if (!had.has(wKey(o))) { had.add(wKey(o)); out.widgets.push(o); } }
+    if (fromV3) { // introduce the new widgets once, right after the habit list
+      const at = out.widgets.findIndex(w => w.t === 'list') + 1 || out.widgets.length; out.widgets.splice(at, 0, ...['water', 'streaks', 'agenda'].map(t => ({ t, w: 0 }))); }
   }
   if (old) return out;
   for (const [k, v] of Object.entries(d.mode || {})) if (isKey(k) && ['low', 'pause'].includes(v)) out.mode[k] = v;
@@ -136,8 +142,8 @@ function clean(d) {
   out.setup = !!d.setup; out.week = [0, 1, 6].includes(d.week) ? d.week : 0; out.exam = key(d.exam); out.english = d.english !== false; out.snooze = key(d.snooze); out.book = str(d.book, 80);
   out.quran = { page: int(d.quran?.page, 0, PAGES, 0), rounds: int(d.quran?.rounds, 0, 999, 0) };
   out.subjects = (Array.isArray(d.subjects) ? d.subjects : []).filter(s => s?.name).slice(0, 20).map(s => ({ id: id(s.id), name: str(s.name, 40) }));
-  if (d.timer && num(d.timer.at) && isKey(d.timer.day)) out.timer = { at: num(d.timer.at), m: int(d.timer.m, 1, 240, 25), s: str(d.timer.s, 40), day: d.timer.day };
-  return out;
+  if (d.timer && num(d.timer.at) && isKey(d.timer.day)) out.timer = { at: num(d.timer.at), m: int(d.timer.m, 1, 240, 25), s: str(d.timer.s, 40), day: d.timer.day, k: ['t', 'p', 'r'].includes(d.timer.k) ? d.timer.k : '', r: str(d.timer.r, 40), i: int(d.timer.i, 0, 50, 0), b: str(d.timer.b, 40) };
+  return Object.assign(out, lifeClean(d, out, { str, int, id, key }));
 }
 const athkarSet = w => ATHKAR.filter(a => a.w === 0 || a.w === (w === 'm' ? 1 : 2));
 function load() {
@@ -146,7 +152,7 @@ function load() {
     raw = localStorage.getItem(KEY);
     if (!raw) return blank();
     const p = JSON.parse(raw), d = clean(p);
-    if (d) { if (p.v === 1) localStorage.setItem(KEY + '-before-v2', raw); return d; }
+    if (d) { if (p.v === 1) localStorage.setItem(KEY + '-before-v2', raw); else if (!p.set) try { localStorage.setItem(KEY + '-before-mizan', raw); } catch { /* storage full */ } return d; }
   } catch { /* handled below */ }
   if (raw) try { localStorage.setItem(KEY + '-unreadable', raw); } catch { /* storage full */ }
   return blank();
@@ -154,8 +160,9 @@ function load() {
 let db, before = null; // before: what Undo goes back to
 function save() {
   if (before) { before = null; toastEl.classList.remove('show'); } // undoing now would also wipe this newer change
-  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
-  catch { toast('Could not save. Your phone may be out of storage.'); return false; }
+  const write = () => localStorage.setItem(KEY, JSON.stringify(db)); soon();
+  try { write(); return true; }
+  catch { try { copies().forEach(k => localStorage.removeItem(k)); write(); return true; } catch { /* still full */ } toast('Could not save. Your phone may be out of storage.'); return false; }
 }
 const logOf = id => db.log[id] ||= {};
 const item = id => db.items.find(i => i.id === id);
@@ -208,6 +215,7 @@ function done(it, k) {
     case 'quran': return l >= (low(k) ? 1 : g);
     case 'athkar': { const m = athkarDone(l.m, 'm'), e = athkarDone(l.e, 'e'); return low(k) ? m || e : m && e; }
     case 'study': return sessions(k) > 0;
+    case 'water': return l >= (low(k) ? g / 2 : g);
     case 'read': return l.n >= (low(k) ? 1 : g);
     default: return true;
   }
@@ -262,12 +270,12 @@ function studyNext() {
 }
 
 /* ---------- motion ---------- */
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const still = matchMedia('(prefers-reduced-motion: reduce)'), calm = { get matches() { return still.matches || db?.set.motion === false; } };
 const move = (el, frames, ms = 260, easing = 'cubic-bezier(.2,.8,.25,1)', o = {}) => calm.matches || !el.animate ? null : el.animate(frames, { duration: ms, easing, ...o });
 const R = 15.9155; // a ring of this radius has a circumference of 100, so a percentage is a length
 const seen = new Map(); // last drawn value of each ring, bar and number, so the next drawing can move from there
-const ring = (v, key, color = 'var(--green)', w = 4) => `<svg class="ring" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="${R}" stroke-width="${w}"/><circle class="v" data-k="r:${key}" data-v="${within(v, 0, 1) * 100}" cx="19" cy="19" r="${R}" stroke-width="${w}" stroke-dasharray="${within(v, 0, 1) * 100} 100" style="stroke:${color}${v > 0 ? '' : ';opacity:0'}"/></svg>`;
-const bar = (v, key, color = 'var(--green)') => `<span class="bar"><b data-k="b:${key}" data-v="${within(v, 0, 1) * 100}" style="width:${within(v, 0, 1) * 100}%;background:${color}"></b></span>`;
+const ring = (v, key, color = 'var(--accent)', w = 4) => `<svg class="ring" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="${R}" stroke-width="${w}"/><circle class="v" data-k="r:${key}" data-v="${within(v, 0, 1) * 100}" cx="19" cy="19" r="${R}" stroke-width="${w}" stroke-dasharray="${within(v, 0, 1) * 100} 100" style="stroke:${color}${v > 0 ? '' : ';opacity:0'}"/></svg>`;
+const bar = (v, key, color = 'var(--accent)') => `<span class="bar"><b data-k="b:${key}" data-v="${within(v, 0, 1) * 100}" style="width:${within(v, 0, 1) * 100}%;background:${color}"></b></span>`;
 const roll = (n, key, end = '') => `<span data-k="n:${key}" data-v="${n}" data-end="${end}">${nice(n)}${end}</span>`;
 function settle(root) {
   for (const el of root.querySelectorAll('[data-k]')) {
@@ -287,7 +295,7 @@ function glide(root, old) { // slide everything that changed place, and pop in w
     else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1) move(e, [{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], 340);
   }
 }
-function burst(r, n = 10, color = 'var(--green)') {
+function burst(r, n = 10, color = 'var(--accent)') {
   if (calm.matches || !r) return;
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i'), a = i / n * 6.283, d = 20 + (i % 3) * 9 + n; s.className = 'spark';
@@ -350,6 +358,7 @@ function progress(it, k) {
   else if (it.kind === 'quran') { const t = small ? 1 : g; p = (l || 0) / t; sub = `${l || 0} of ${plural(t, 'page')}${db.quran.page ? ` · p. ${db.quran.page}` : ''}`; }
   else if (it.kind === 'athkar') { const m = athkarDone(l?.m, 'm'), e = athkarDone(l?.e, 'e'); p = ok ? 1 : (m + e) / 2; sub = m && e ? 'Morning and evening' : m ? 'Evening left' : e ? 'Morning left' : 'Morning and evening'; }
   else if (it.kind === 'study') { const nx = studyNext()[0]; sub = `${weekCount(it, k)} of ${weekGoal(it, k)} this week${nx && !ok ? ` · ${esc(nx.s.name)}` : ''}`; }
+  else if (it.kind === 'water') { p = (l || 0) / g; sub = `${litres(l || 0)} of ${litres(g)}`; }
   else if (it.kind === 'read') sub = db.book ? esc(db.book) : plural(g, 'chapter');
   else if (it.kind === 'number') sub = l !== undefined ? unit(l, it.unit) : it.target !== null ? `Aim: ${it.aim === 'most' ? 'up to' : 'at least'} ${unit(it.target, it.unit)}` : 'Tap to log';
   else if (isWeekly(it)) sub = `${weekCount(it, k)} of ${weekGoal(it, k)} this week`;
@@ -376,11 +385,11 @@ const W = {
       else { title = next < 5 ? `${prayerName(next, sel)} in ${wait(t.p[next] - n)}` : `Fajr in ${wait(t.next - n)}`; line = `${log.filter(prayed).length} of 5 prayed`; }
       if (!openNow) cur = -1;
     }
-    const o = live ? owed().length : 0;
+    const o = live ? owed().length : 0, last = live && t ? log.findLastIndex(prayed) : -1, count = last >= 0 && n - t.p[last] < 108e5 && !db.after[today]?.[last];
     return `<div class="pr ${live && t ? period() : 'plain'}"><div class="prh"><b>${title}</b><span>${line}</span></div><div class="five">${PRAYERS.map((_, i) => {
       const s = log[i], nm = prayerName(i, sel);
       return `<button data-act="pray" data-id="${i}" class="s${s} ${i === cur && !s ? 'cur' : ''}" aria-label="${nm}${t ? ', ' + clock(t.p[i]) : ''}: ${P_WORD[s]}"><span>${prayed(s) ? TICK : s === P_MISSED ? svg('<path d="M7 7l10 10M17 7L7 17"/>') : s === P_EXCUSED ? svg('<path d="M6 12h12"/>') : ''}</span><b>${nm}</b><small>${s > 1 ? P_WORD[s] : t ? clock(t.p[i]).replace(/\s?[^\d\s:.]+$/, '') : ''}</small></button>`;
-    }).join('')}</div>${o ? `<button class="prf" data-act="owed">${plural(o, 'past prayer')} to check</button>` : ''}</div>`; } },
+    }).join('')}</div>${count ? `<button class="prf go" data-act="after" data-id="${last}">After ${prayerName(last, sel)}: start counting</button>` : ''}${o ? `<button class="prf" data-act="owed">${plural(o, 'past prayer')} to check</button>` : ''}</div>`; } },
   list: { n: 'Habits', d: 'Today\'s checklist', z: 'w', f: () => {
     const all = shown(), live = sel === today, p = period(), mode = db.mode[sel]; let mine = all.filter(i => isOn(i) || counted(i, sel));
     if (mode === 'low') mine = mine.filter(i => done(i, sel) || (i.level < 3 && ['zikr', 'quran', 'athkar', 'study'].includes(i.kind)));
@@ -417,24 +426,25 @@ function tile(w) {
 }
 function notice() { // one message at a time, the most useful first
   const n = (t, b, act, id = '', act2 = '', b2 = '') => `<div class="notice" data-flip="notice:${act}"><span>${t}</span>${b2 ? `<button data-act="${act2}">${b2}</button>` : ''}${b ? `<button data-act="${act}" data-id="${id}"><strong>${b}</strong></button>` : ''}</div>`;
-  if (!standalone) return n('Add Tally to your Home Screen first: Safari, Share, Add to Home Screen. The installed app keeps its own data.', '', 'install');
+  if (!standalone) return n('Add Mizan to your Home Screen first: Safari, Share, Add to Home Screen. The installed app keeps its own data.', '', 'install');
   if (!db.setup) return n('Add your city and subjects', 'Set up', 'setup');
-  if (db.timer) return n(`Study timer: ${Date.now() < db.timer.at + db.timer.m * 6e4 ? wait(db.timer.at + db.timer.m * 6e4 - Date.now()) + ' left' : 'finished'}`, 'Open', 'study');
+  if (db.runT) return n(`Run in progress: ${dur(runMs())}`, 'Open', 'run');
+  if (db.timer) return n(`Timer: ${Date.now() < db.timer.at + db.timer.m * 6e4 ? wait(db.timer.at + db.timer.m * 6e4 - Date.now()) + ' left' : 'finished'}`, 'Open', 'study');
   const nx = nextUp(); if (nx?.ready) return n(`${nx.pct}% over two weeks. Turn on ${esc(nx.it.name)}?`, 'Turn on', 'begin', nx.it.id, 'snooze', 'Later');
   if (gap(db.backup || db.created, today) >= 14 && Object.values(db.log).some(l => Object.keys(l).length)) return n(db.backup ? `Last backup: ${fmt(db.backup)}` : 'No backup yet', 'Back up', 'backup');
   return '';
 }
 function strip() {
-  return `<div class="strip" id="strip">${Array.from({ length: 28 }, (_, i) => add(today, i - 27)).map(d => { const s = dayScore(d); return `<button data-act="day" data-id="${d}" aria-pressed="${d === sel}" aria-label="${fmt(d, LONG)}"><small>${fmt(d, { weekday: 'narrow' })}</small><span>${ring(s.part || 0, 'd:' + d, 'var(--green)', 3.5)}<b>${+d.slice(8)}</b></span></button>`; }).join('')}</div>`;
+  return `<div class="strip" id="strip">${Array.from({ length: 28 }, (_, i) => add(today, i - 27)).map(d => { const s = dayScore(d); return `<button data-act="day" data-id="${d}" aria-pressed="${d === sel}" aria-label="${fmt(d, LONG)}"><small>${fmt(d, { weekday: 'narrow' })}</small><span>${ring(s.part || 0, 'd:' + d, 'var(--accent)', 3.5)}<b>${+d.slice(8)}</b></span></button>`; }).join('')}</div>`;
 }
 function viewHome() {
   const live = sel === today;
-  return `<header class="top"><h1>${live ? 'Today' : fmt(sel, { weekday: 'long' })}<small>${fmt(sel, { weekday: live ? 'short' : undefined, day: 'numeric', month: 'long' })}</small></h1>${live ? '' : '<button class="pill" data-act="today">Today</button>'}<button class="pill ${editing ? 'on' : ''}" data-act="editdash">${editing ? 'Done' : 'Edit'}</button><button class="icon" data-act="settings" aria-label="Settings and backup">${ICON.gear}</button></header>
+  return `<header class="top home"><h1>${live ? 'Today' : fmt(sel, { weekday: 'long' })}<small>${fmt(sel, { weekday: live ? 'short' : undefined, day: 'numeric', month: 'long' })} · ${hijri(sel).text}</small></h1>${live ? '' : '<button class="pill" data-act="today">Today</button>'}<button class="pill ${editing ? 'on' : ''}" data-act="editdash">${editing ? 'Done' : 'Edit'}</button>${editing ? '' : `<button class="icon" data-act="add" aria-label="Add something">${ICON.plus}</button>`}<button class="icon" data-act="settings" aria-label="Settings and backup">${ICON.gear}</button></header>
   ${editing ? `<p class="hint">Drag ${ICON.grip} to move. Tap the minus to remove.</p><button class="btn slim" data-act="widgets">Add widgets</button>` : strip() + notice()}
   <div class="grid ${editing ? 'edit' : ''}" id="grid">${db.widgets.filter(usable).map(tile).join('')}</div>
   ${editing ? '<button class="btn quiet slim" data-act="wreset" data-confirm="Tap again to go back to the original layout">Reset layout</button>' : db.widgets.some(usable) ? '' : '<button class="btn" data-act="widgets">Add widgets</button>'}`;
 }
-const target = it => ({ pray: 'Five a day', zikr: `${goalAt(it, today)} of each phrase`, quran: `${plural(goalAt(it, today), 'page')} a day`, athkar: 'Morning and evening', study: `${plural(goalAt(it, today), 'session')} a week`, weekly: `${goalAt(it, today)} times a week`, read: `${plural(goalAt(it, today), 'chapter')} a day`, number: it.unit ? `Number, in ${esc(it.unit)}` : 'Number' }[it.kind] || 'Every day');
+const target = it => ({ pray: 'Five a day', zikr: `${goalAt(it, today)} of each phrase`, quran: `${plural(goalAt(it, today), 'page')} a day`, athkar: 'Morning and evening', study: `${plural(goalAt(it, today), 'session')} a week`, workout: `${goalAt(it, today)} times a week`, water: `${litres(goalAt(it, today))} a day`, weekly: `${goalAt(it, today)} times a week`, read: `${plural(goalAt(it, today), 'chapter')} a day`, number: it.unit ? `Number, in ${esc(it.unit)}` : 'Number' }[it.kind] || 'Every day');
 function viewHabits() {
   const all = ranked();
   return `<header class="top"><h1>Habits<small>${all.filter(isOn).length} on</small></h1><button class="pill on" data-act="gallery">${ICON.plus} Add</button></header>
@@ -463,28 +473,29 @@ function yearGrid(pick) {
   }
   return `${head(y, `<em>${today < `${y}-01-01` ? 'starts soon' : plural(gap(today, `${y}-12-31`), 'day') + ' left'}</em>`)}<div class="year" role="group" aria-label="Every day of ${y}">${g}</div><div class="key">None <i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i> All done</div>`;
 }
-const goalRows = () => db.goals.map(g => { const ok = g.value >= (g.target ?? 1); return `<div class="row" data-flip="goal:${g.id}"><button class="main" data-act="goal" data-id="${g.id}"><span class="tx"><b>${esc(g.name)}</b>${g.target === null ? '' : `<small>${nice(g.value)} of ${unit(g.target, g.unit)}${ok ? ' · reached' : ''}</small>${bar(g.value / g.target, 'g:' + g.id)}`}</span></button>${g.target === null ? `<button class="tick" data-act="goaltoggle" data-id="${g.id}" aria-pressed="${ok}" aria-label="${esc(g.name)}">${ring(ok ? 1 : 0, 'gt:' + g.id, 'var(--green)', 3.5)}${ok ? TICK : ''}</button>` : `<button class="icon" data-act="goaladd" data-id="${g.id}" aria-label="Add progress to ${esc(g.name)}">${ICON.plus}</button>`}</div>`; }).join('') || '<p class="none">Things to reach once, such as “Read 12 books”.</p>';
+const goalRows = () => db.goals.map(g => { const ok = g.value >= (g.target ?? 1); return `<div class="row" data-flip="goal:${g.id}"><button class="main" data-act="goal" data-id="${g.id}"><span class="tx"><b>${esc(g.name)}</b>${g.target === null ? '' : `<small>${nice(g.value)} of ${unit(g.target, g.unit)}${ok ? ' · reached' : ''}</small>${bar(g.value / g.target, 'g:' + g.id)}`}</span></button>${g.target === null ? `<button class="tick" data-act="goaltoggle" data-id="${g.id}" aria-pressed="${ok}" aria-label="${esc(g.name)}">${ring(ok ? 1 : 0, 'gt:' + g.id, 'var(--accent)', 3.5)}${ok ? TICK : ''}</button>` : `<button class="icon" data-act="goaladd" data-id="${g.id}" aria-label="Add progress to ${esc(g.name)}">${ICON.plus}</button>`}</div>`; }).join('') || '<p class="none">Things to reach once, such as “Read 12 books”.</p>';
 function viewStats() {
-  const seg = `<div class="seg">${[['week', 'Week'], ['year', 'Year'], ['habits', 'By habit']].map(([k, n]) => `<button data-act="view" data-id="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`; let h;
+  const seg = `<div class="seg">${[['week', 'Week'], ['year', 'Year'], ['streaks', 'Streaks'], ['habits', 'By habit']].map(([k, n]) => `<button data-act="view" data-id="${k}" aria-pressed="${view === k}">${n}</button>`).join('')}</div>`; let h;
   if (view === 'week') {
     const live = weekOf(wk) === weekOf(today), ds = weekDays(wk);
     h = `<div class="between"><button class="icon" data-act="wk" data-id="-7" aria-label="Previous week">${ICON.left}</button><b>${fmt(ds[0])} to ${fmt(ds[6])}</b><button class="icon" data-act="wk" data-id="7" aria-label="Next week" ${live ? 'disabled' : ''}>${ICON.right}</button></div>
     <div class="card pad" data-flip="s1">${head('Balance', '<em>% of the week\'s targets</em>')}<div class="bal">${areas(wk).map(a => `<span>${a.n}</span>${bar(a.v || 0, 'sb:' + a.k, `var(--${a.k})`)}<em>${a.v === null ? '–' : Math.round(a.v * 100)}</em>`).join('')}</div></div>
     <div class="card pad" data-flip="s2">${head('Day by day')}${weekGrid(wk)}</div>`;
-  } else if (view === 'year') {
+  } else if (view === 'streaks') h = streakPage();
+  else if (view === 'year') {
     const s = cell && dayScore(cell), q = db.quran, qi = item('quran'), ks = Object.keys(db.notes).sort().reverse();
     h = `<div class="card pad" data-flip="s3">${yearGrid(true)}<div class="readout" aria-live="polite">${cell ? `<span><b>${fmt(cell, SHORT)}</b>: ${s.need ? `${s.got} of ${s.need} done` : 'not counted'}</span><button data-act="open" data-id="${cell}">Open day</button>` : '<span>Tap a day to see it</span>'}</div></div>
     ${qi.hidden ? '' : `<button class="card pad block" data-act="quran" data-flip="s4">${head('Quran', `<em>page ${q.page} of ${PAGES}${q.rounds ? ` · finished ${q.rounds}×` : ''}</em>`)}${bar(q.page / PAGES, 'yq', 'var(--faith)')}<span class="cap">At this pace you finish around ${fmt(add(today, Math.ceil((PAGES - q.page) / goalAt(qi, today))), { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>`}
     <div class="card pad" data-flip="s5">${W.goals.f()}</div>
     <div class="card pad" data-flip="s6">${head('Notes')}${ks.length ? ks.map(k => `<button class="nt" data-act="open" data-id="${k}"><small>${fmt(k, SHORT)}</small><span class="pre">${esc(db.notes[k])}</span></button>`).join('') : '<p class="none">Add the Note widget to your dashboard to write one.</p>'}</div>`;
   } else h = `<div class="card pad" data-flip="s7">${ranked().filter(i => i.start).map(it => { if (it.kind === 'number') { const l = db.log[it.id] || {}, k = Object.keys(l).sort().pop(); return `<button class="cons" data-act="detail" data-id="${it.id}">${chip(it.icon, it.area)}<span class="tx"><b>${esc(it.name)}</b><small>${k ? `Latest: ${unit(l[k], it.unit)}` : 'No entries yet'}</small></span>${ICON.right}</button>`; } const s = score(it); return `<button class="cons" data-act="detail" data-id="${it.id}">${chip(it.icon, it.area)}<span class="tx"><b>${esc(it.name)}</b>${bar((s.pct || 0) / 100, 'c:' + it.id, tint(it))}<small>${s.pct === null ? 'No results yet' : `${s.span[0].toUpperCase() + s.span.slice(1)} · best streak ${plural(s.best, s.word)}`}</small></span><em>${s.pct === null ? '–' : s.pct + '%'}</em></button>`; }).join('') || '<p class="none">Turn on a habit to see its results.</p>'}</div>`;
-  return `<header class="top"><h1>Stats</h1></header>${seg}${h}`;
+  return `<header class="top"><h1>Stats</h1><button class="pill on" data-act="report">Report</button></header>${seg}${h}`;
 }
-const TABS = [['home', 'Home'], ['habits', 'Habits'], ['stats', 'Stats']];
+const TABS = [['home', 'Home'], ['sections', 'Sections'], ['cal', 'Calendar'], ['habits', 'Habits'], ['stats', 'Stats']];
 function render(slide = 0) {
   if (dragging) return;
   const v = $('#view'), f = document.activeElement?.dataset || {}, inView = v.contains(document.activeElement), old = spots(v), sx = $('#strip')?.scrollLeft;
-  v.innerHTML = { home: viewHome, habits: viewHabits, stats: viewStats }[tab]();
+  v.innerHTML = { home: viewHome, sections: viewSections, cal: viewCal, habits: viewHabits, stats: viewStats }[tab]();
   const bar = $('#tabs'); if (!bar.children.length) bar.innerHTML = '<i class="ind"></i>' + TABS.map(([k, l]) => `<button class="tab" data-act="tab" data-id="${k}">${ICON[k]}${l}</button>`).join('');
   TABS.forEach(([k], i) => { const b = bar.children[i + 1]; if (k === tab) { b.setAttribute('aria-current', 'page'); bar.style.setProperty('--i', i); } else b.removeAttribute('aria-current'); });
   const s = $('#strip'); if (s) s.scrollLeft = sx ?? s.scrollWidth;
@@ -554,14 +565,14 @@ function zikrSheet(i) {
   i = within(i ?? Math.max(0, l.findIndex(x => x < g)), 0, n - 1); const p = db.phrases[i];
   open('Zikr', `<div class="pips" style="--n:${n}">${db.phrases.map((_, x) => `<button data-act="zpick" data-id="${x}" aria-label="${esc(phrase(x))}, ${l[x]} of ${g}" aria-pressed="${x === i}">${bar(l[x] / g, 'zp' + x, 'var(--faith)')}</button>`).join('')}</div>
   <button class="tapper" data-act="ztap"><span class="ar" lang="ar" dir="auto">${esc(p.ar || p.en)}</span>${p.ar && p.en ? `<span class="soft">${esc(p.en)}</span>` : ''}<span class="big">${ring(l[i] / g, 'zr' + i, 'var(--faith)', 2.5)}<b>${l[i]}</b></span><span class="soft">${sum(l)} today · tap anywhere to count</span></button>
-  <div class="two"><button class="btn quiet" data-act="zback" ${l[i] ? '' : 'disabled'}>Undo one</button><button class="btn quiet" data-act="zfull" ${l[i] >= g ? 'disabled' : ''}>Finish this ${g}</button></div>`, { i }, true, 'zikr');
+  <div class="two"><button class="btn quiet" data-act="zback" ${l[i] ? '' : 'disabled'}>Undo one</button><button class="btn quiet" data-act="zfull" ${l[i] >= g ? 'disabled' : ''}>Finish this ${g}</button></div>`, { i }, true, 'zikr'); awake(true);
 }
 // Adds to one phrase and returns the phrase to show next.
 function zikrAdd(i, n) {
   const g = goalAt(item('zikr'), sel), l = zlog(sel), was = l[i]; l[i] = Math.max(0, was + n);
   logOf('zikr')[sel] = l; if (!sum(l)) delete db.log.zikr[sel]; save();
-  if (was < g && l[i] >= g) { const f = l.findIndex(x => x < g); toast(f < 0 ? 'All your zikr is done' : `${phrase(i)} done`); return f < 0 ? i : f; }
-  return i;
+  if (was < g && l[i] >= g) { const f = l.findIndex(x => x < g); f < 0 ? play.chime() : play.ding(); toast(f < 0 ? 'All your zikr is done' : `${phrase(i)} done`); return f < 0 ? i : f; }
+  if (n > 0) play.tick(); return i;
 }
 function zikrTap(n) { const i = zikrAdd(sheet.i, n); zikrSheet(i); const t = dlg.querySelector('.tapper'); t.focus(); move(t.querySelector('.big b'), [{ transform: 'scale(1.18)' }, { transform: 'none' }], 160); }
 
@@ -601,6 +612,7 @@ function athkarTap() {
   const { w, i, set } = sheet, c = [...sheet.c], was = athkarDone(db.log.athkar?.[sel]?.[w], w);
   if (c[i] < set[i].n) { c[i]++; if (db.log.athkar?.[sel]?.[w] !== 1) { (logOf('athkar')[sel] ||= {})[w] = c; save(); } }
   const fin = c[i] >= set[i].n, now = athkarDone(db.log.athkar?.[sel]?.[w], w);
+  if (!was && now) play.chime(); else if (fin && set[i].n > 1) play.ding(); else play.tick();
   if (!was && now) toast(`${w === 'm' ? 'Morning' : 'Evening'} athkar done`);
   if (fin && i === set.length - 1) return close();
   athkarSheet(w, fin ? i + 1 : i); if (fin) dlg.scrollTop = 0;
@@ -621,7 +633,7 @@ function studySheet() {
 }
 function logStudy(k, s, m) { const l = logOf('study'); (l[k] ||= []).push({ s: s || '', m }); save(); toast(`${m} min logged`); }
 function timerSheet() {
-  const t = db.timer, n = esc(db.subjects.find(s => s.id === t.s)?.name || 'Study');
+  const t = db.timer, n = esc(timerName(t));
   open(n, `<p class="clock" id="clock" role="timer"></p><p class="soft center" id="tmsg"></p><div class="btns"><button class="btn" data-act="finish"></button><button class="btn bad" data-act="cancel" data-confirm="Tap again to discard this session">Discard</button></div>`, { timer: true }, true);
   awake(true);
   const tick = () => {
@@ -629,24 +641,23 @@ function timerSheet() {
     $('#clock').textContent = over ? '0:00' : `${Math.floor(left / 60)}:${pad(left % 60)}`;
     $('#tmsg').textContent = over ? 'Time is up. Log it if you studied the whole time.' : 'It keeps counting if you leave the app, but it can\'t ring while your phone is locked.';
     const b = dlg.querySelector('[data-act=finish]'); b.textContent = over ? `Log ${t.m} minutes` : mins ? `Stop and log ${mins} min` : 'Stop'; b.dataset.id = mins;
-    if (over && !sheet.rang) { sheet.rang = true; if (left > -3) beep(); }
+    if (over && !sheet.rang) { sheet.rang = true; if (left > -3) play.chime(); }
   };
   tick(); ticker = setInterval(tick, 500);
 }
 let audio = null;
 const unlockAudio = () => { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { audio = null; } };
-function beep(f = 660) { if (!audio) return; try { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .4); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .4); } catch { /* sound is optional */ } }
 
 /* workout */
 function workoutSheet(run) {
-  if (!run) return open('Morning workout', `<p class="soft">${plural(db.moves.length, 'move')}, 45 seconds each with 15 seconds to change over. No equipment. Ease off if anything hurts.</p><ol class="moves">${db.moves.map(m => `<li>${esc(m)}</li>`).join('')}</ol><div class="btns"><button class="btn" data-act="wstart">Start, ${db.moves.length} min</button><button class="btn quiet" data-act="toggle" data-id="workout">${done(item('workout'), sel) ? 'Mark as not done' : 'I already did it'}</button><button class="btn quiet" data-act="detail" data-id="workout">History</button></div>`, {}, false, 'workout');
-  open('Morning workout', `<p class="soft center" id="wn"></p><p class="move" id="wm" aria-live="polite"></p><p class="clock" id="clock"></p><p class="soft center" id="wx"></p><div class="btns two"><button class="btn" data-act="wpause">Pause</button><button class="btn quiet" data-act="wskip">Next move</button></div>`, { t: 0, last: Date.now(), on: true, phase: '' }, true);
+  if (!run) return open('Guided circuit', `<p class="soft">${plural(db.moves.length, 'move')}, 45 seconds each with 15 seconds to change over. No equipment. Ease off if anything hurts.</p><ol class="moves">${db.moves.map(m => `<li>${esc(m)}</li>`).join('')}</ol><div class="btns"><button class="btn" data-act="wstart">Start, ${db.moves.length} min</button><button class="btn quiet" data-act="toggle" data-id="workout">${done(item('workout'), sel) ? 'Mark as not done' : 'I already did it'}</button><button class="btn quiet" data-act="detail" data-id="workout">History</button></div>`, {}, false, 'workout');
+  open('Guided circuit', `<p class="soft center" id="wn"></p><p class="move" id="wm" aria-live="polite"></p><p class="clock" id="clock"></p><p class="soft center" id="wx"></p><div class="btns two"><button class="btn" data-act="wpause">Pause</button><button class="btn quiet" data-act="wskip">Next move</button></div>`, { t: 0, last: Date.now(), on: true, phase: '' }, true);
   awake(true);
   const tick = () => {
     const s = sheet, n = Date.now(); if (s.on) s.t += (n - s.last) / 1000; s.last = n;
     const i = Math.floor(s.t / MOVE), sec = s.t % MOVE, rest = sec >= WORK;
-    if (i >= db.moves.length) { logOf('workout')[sel] = 1; save(); beep(880); close(); return toast('Workout done'); }
-    if (s.phase !== i + '' + rest) { s.phase = i + '' + rest; beep(rest ? 440 : 660); }
+    if (i >= db.moves.length) { logOf('workout')[sel] = 1; save(); close(); play.chime(); return toast('Workout done'); }
+    if (s.phase !== i + '' + rest) { s.phase = i + '' + rest; if (db.set.ding) note(rest ? 440 : 880, 0, .6, .25); }
     $('#wn').textContent = `Move ${i + 1} of ${db.moves.length}`; const m = rest ? (db.moves[i + 1] ? 'Change over' : 'Last few seconds') : db.moves[i]; if ($('#wm').textContent !== m) $('#wm').textContent = m;
     $('#clock').textContent = Math.ceil((rest ? MOVE : WORK) - sec); $('#wx').textContent = db.moves[i + 1] ? `Next: ${db.moves[i + 1]}` : 'Almost there';
   };
@@ -663,16 +674,17 @@ function readSheet() {
 /* editing */
 function itemForm(it, isNew) {
   const k = it.kind, own = !BUILTIN.some(b => b.id === it.id), g = goalAt(it, today), swap = k === 'daily' || k === 'weekly';
-  const goal = { zikr: 'Times for each phrase', quran: 'Pages a day', study: '25-minute sessions a week', read: 'Chapters a day' }[k];
+  const goal = { zikr: 'Times for each phrase', quran: 'Pages a day', study: '25-minute sessions a week', water: 'Millilitres a day', read: 'Chapters a day' }[k];
   open(isNew ? 'New habit' : 'Edit habit', `<form data-form="item">
     ${field('Name', `name="name" required maxlength="60" value="${esc(it.name)}"`)}
     <div class="glyphs" role="group" aria-label="Icon">${Object.keys(GLYPH).map(n => `<label style="--c:${tint(it)}"><input type="radio" name="icon" value="${n}" aria-label="${n}" ${n === it.icon ? 'checked' : ''}>${svg(GLYPH[n])}</label>`).join('')}</div>
     ${isNew || (own && swap) ? `<div class="seg">${[['daily', 'Every day'], ['weekly', 'Times a week'], ...(isNew ? [['number', 'Number']] : [])].map(([v, l]) => `<button type="button" data-act="type" data-id="${v}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>` : ''}
     ${goal ? field(goal, `name="goal" inputmode="numeric" required value="${g}"`) : ''}
-    ${k === 'weekly' ? `<fieldset><legend>Times a week</legend><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map(n => `<label><input type="radio" name="goal" value="${n}" ${n === within(g, 1, 7) ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>` : ''}
+    ${k === 'weekly' || k === 'workout' ? `<fieldset><legend>Times a week</legend><div class="seg">${[1, 2, 3, 4, 5, 6, 7].map(n => `<label><input type="radio" name="goal" value="${n}" ${n === within(g, 1, 7) ? 'checked' : ''}>${n}</label>`).join('')}</div></fieldset>` : ''}
     ${k === 'number' ? `<div class="three">${field('Unit', `name="unit" maxlength="12" autocapitalize="off" placeholder="kg" value="${esc(it.unit)}"`)}${pickOne('Aim', 'aim', [['least', 'At least'], ['most', 'At most']], it.aim)}${field('Target', `name="target" inputmode="decimal" placeholder="None" value="${val(it.target)}"`)}</div>` : ''}
     ${k === 'zikr' ? `<fieldset><legend>Phrases</legend><div id="phrases">${db.phrases.map(phraseRow).join('')}</div><button type="button" class="fold add" data-act="addphrase">${ICON.plus} Add a phrase</button></fieldset>` : ''}
-    ${k === 'workout' ? `<label class="field"><span>Moves, one per line</span><textarea name="moves" rows="7">${esc(db.moves.join('\n'))}</textarea></label>` : ''}
+    ${k === 'water' ? field('Quick buttons, in ml, with commas between', `name="cups" value="${db.set.cups.join(', ')}"`) : ''}
+    ${k === 'workout' ? `<label class="field"><span>Guided circuit moves, one per line</span><textarea name="moves" rows="7">${esc(db.moves.join('\n'))}</textarea></label>` : ''}
     <div class="three">${pickOne('Priority', 'level', [1, 2, 3].map(l => [l, LEVELS[l][0]]), it.level)}${pickOne('Best time', 'slot', Object.entries(SLOTS), it.slot)}${pickOne('Area', 'area', Object.entries(AREAS), it.area)}</div>
     ${it.start && !it.until ? field('Counts from', `name="start" type="date" required value="${it.start}"`) : ''}
     <div class="btns"><button class="btn">${isNew ? 'Add habit' : 'Save'}</button>${isNew ? '' : `<div class="two"><button type="button" class="btn quiet" data-act="detail" data-id="${it.id}">History</button><button type="button" class="btn bad" data-act="remove">Delete</button></div>`}</div></form>`, { it, isNew });
@@ -767,30 +779,14 @@ function setupSheet() {
   ${pickOne('Week starts on', 'week', [[0, 'Sunday'], [1, 'Monday'], [6, 'Saturday']], db.week)}
   <div class="btns"><button class="btn">Save</button></div></form>`);
 }
-function settings() {
-  const t = times(today);
-  open('Settings', `<div class="btns" style="margin-top:0"><button class="btn quiet" data-act="setup">City, subjects and exam date</button></div>
-    ${t ? `<h2>Prayer times today</h2><p class="soft">Egyptian General Authority of Survey method for ${esc(db.place.name)}. Usually within 2 minutes. If your mosque or athkar app differs, adjust it here.</p><div class="card" style="margin-top:10px">${PRAYERS.map((p, i) => `<div class="rowp" style="min-height:56px"><span style="flex:1"><strong>${p}</strong> <span class="soft">${clock(t.p[i])}</span></span><button class="icon" data-act="adj" data-id="${i}|-1" aria-label="${p} one minute earlier">${svg('<path d="M6 12h12"/>')}</button><span class="value" style="min-width:3.4em;text-align:center">${db.adj[i] > 0 ? '+' : ''}${db.adj[i]} min</span><button class="icon" data-act="adj" data-id="${i}|1" aria-label="${p} one minute later">${svg('<path d="M12 6v12M6 12h12"/>')}</button></div>`).join('')}</div>` : ''}
-    <h2>Your data</h2><p>Everything you enter is stored only on this phone. Deleting the app deletes it too, so save a backup now and then.</p>
-    <p class="soft" style="margin-top:8px">Last backup: ${db.backup ? fmt(db.backup, { day: 'numeric', month: 'long', year: 'numeric' }) : 'never'}. Offline: <span id="off">checking</span>.</p>
-    <div class="btns"><button class="btn" data-act="backup">Save a backup file</button><button class="btn quiet" data-act="restore">Restore from a backup</button></div><input type="file" id="file" accept=".json,application/json" hidden>
-    <p class="soft" style="margin-top:18px">A day runs from Fajr to Fajr, so Isha or qiyam after midnight counts for the evening before. Version 3.</p>`);
-  const say = t => { const o = $('#off'); if (o) o.textContent = t; };
-  if (!('serviceWorker' in navigator)) say('not supported in this browser');
-  else navigator.serviceWorker.getRegistration().then(r => say(r?.active ? 'ready' : 'not ready yet, stay online for a moment'));
-}
 async function backup() {
-  const name = `tally-backup-${today}.json`, file = new File([JSON.stringify({ ...db, backup: today }, null, 1)], name, { type: 'application/json' });
-  try {
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
-  } catch (e) { if (e.name !== 'AbortError') toast('The backup could not be saved. Try again.'); return; }
+  if (!await share(new File([JSON.stringify({ ...db, backup: today }, null, 1)], `mizan-backup-${today}.json`, { type: 'application/json' }))) return;
   db.backup = today; if (save()) toast('Backup saved'); if (dlg.open) settings(); else render();
 }
 dlg.addEventListener('change', async e => {
   if (e.target.id !== 'file' || !e.target.files[0]) return;
   let d = null; try { d = clean(JSON.parse(await e.target.files[0].text())); } catch { /* reported below */ }
-  if (!d) return toast('That file is not a Tally backup.');
+  if (!d) return toast('That file is not a Mizan or Tally backup.');
   open('Restore backup?', `<p>This replaces everything in the app now with the backup file.</p><div class="btns"><button class="btn" data-act="dorestore">Replace with backup</button><button class="btn quiet" data-act="close">Cancel</button></div>`, { d });
 });
 let toastT;
@@ -804,7 +800,7 @@ function undoable(text, fn) { const snap = JSON.stringify(db); fn(); if (save())
 /* ---------- actions ---------- */
 const goal = id => db.goals.find(g => g.id === id);
 const flip = (it, k) => { const l = logOf(it.id); if (l[k]) delete l[k]; else l[k] = 1; save(); };
-const go = (t, k, slide = 0) => { tab = t; editing = false; if (k) sel = k; if (dlg.open) close(); else render(slide); scrollTo(0, 0); };
+const go = (t, k, slide = 0) => { tab = t; editing = false; if (k) sel = k; else if (t !== 'home') sel = today; if (dlg.open) close(); else render(slide); scrollTo(0, 0); };
 const redraw = () => dlg.open ? close() : render();
 // The round button on every habit: finishes it for the day in one tap, or clears it.
 function complete(it, k) {
@@ -813,6 +809,7 @@ function complete(it, k) {
   if (it.kind === 'quran') { addPages((low(k) ? 1 : g) - (l[k] || 0)); return 'Pages added'; }
   if (it.kind === 'athkar') { const o = l[k] ||= {}, late = k === today && ['evening', 'night'].includes(period()), w = athkarDone(o.m, 'm') ? 'e' : athkarDone(o.e, 'e') ? 'm' : late ? 'e' : 'm'; o[w] = 1; return `${w === 'm' ? 'Morning' : 'Evening'} athkar done`; }
   if (it.kind === 'study') { const nx = studyNext()[0], m = low(k) ? 10 : 25; (l[k] ||= []).push({ s: nx?.s.id || '', m }); return `${m} min${nx ? ` of ${nx.s.name}` : ''} logged`; }
+  if (it.kind === 'water') { l[k] = low(k) ? Math.ceil(g / 2) : g; return 'Water goal reached'; }
   if (it.kind === 'read') { l[k] = { n: g, t: '', b: db.book }; return 'Reading done'; }
   l[k] = 1; return `${it.name} done`;
 }
@@ -823,8 +820,8 @@ function power(it, on) {
 }
 let from = null; // where the last tap happened, for the sparks
 const ACT = {
-  undo: () => { if (!before) return; const d = clean(JSON.parse(before)); before = null; if (d) db = d; save(); toastEl.classList.remove('show'); redraw(); },
-  tab: id => { const a = TABS.findIndex(t => t[0] === tab), b = TABS.findIndex(t => t[0] === id); sel = today; wk = today; go(id, null, Math.sign(b - a)); },
+  undo: () => { if (!before) return; const d = clean(JSON.parse(before)); before = null; if (d) db = d; look(); save(); toastEl.classList.remove('show'); redraw(); },
+  tab: id => { const a = TABS.findIndex(t => t[0] === tab), b = TABS.findIndex(t => t[0] === id); sel = today; wk = today; sec = null; go(id, null, Math.sign(b - a)); },
   today: () => go('home', today), open: k => go('home', k), day: k => { sel = k; render(); }, view: v => { view = v; render(); }, fold: () => { showDone = !showDone; render(); },
   wk: n => { wk = add(wk, +n); if (wk > today) wk = today; render(); }, cell: k => { cell = k; render(); }, kind: kindSheet,
   mode: m => { if (m) db.mode[sel] = m; else delete db.mode[sel]; save(); close(); },
@@ -835,7 +832,7 @@ const ACT = {
     const all = dayScore(sel).part === 1 && full < 1; toast(all ? 'Everything is done for the day' : text, snap);
     if (!was) burst(from, all ? 28 : 10, tint(it));
   },
-  use: id => { const it = item(id), f = { zikr: () => zikrSheet(), quran: quranSheet, athkar: () => athkarSheet(), study: () => studySheet(), read: readSheet, workout: () => workoutSheet() }[it.kind]; if (f) f(); else if (it.kind === 'number') numForm(it, sel); else detail(it); },
+  use: id => { const it = item(id), f = { zikr: () => zikrSheet(), quran: quranSheet, athkar: () => athkarSheet(), study: () => studySheet(), read: readSheet, workout: () => workoutPick(), water: waterSheet }[it.kind] || (id === 'run' ? runSheet : null); if (f) f(); else if (it.kind === 'number') numForm(it, sel); else detail(it); },
   editdash: () => { editing = !editing; render(); scrollTo(0, 0); }, widgets: widgetSheet, wreset: () => undoable('Layout reset', () => { db.widgets = DASH(); render(); }),
   wtoggle: k => { const i = db.widgets.findIndex(w => wKey(w) === k); if (i >= 0) db.widgets.splice(i, 1); else { const [t, h] = k.split(':'); db.widgets.push(h ? { t, h, w: 0 } : { t, w: 0 }); } save(); widgetSheet(); },
   wdel: k => undoable('Widget removed', () => { db.widgets = db.widgets.filter(w => wKey(w) !== k); render(); }), wsize: k => { const w = db.widgets.find(w => wKey(w) === k); w.w = w.w ? 0 : 1; save(); render(); },
@@ -851,12 +848,12 @@ const ACT = {
   addpage: () => { addPages(1); render(); }, quran: quranSheet, pages: n => { addPages(+n); quranSheet(); },
   athkar: () => athkarSheet(), athopen: w => athkarSheet(w), atap: athkarTap, amove: n => { athkarSheet(sheet.w, sheet.i + +n); dlg.scrollTop = 0; }, english: () => { db.english = !db.english; save(); athkarSheet(sheet.w, sheet.i); },
   aall: () => { const { w } = sheet, l = logOf('athkar')[sel] ||= {}; if (athkarDone(l[w], w)) { delete l[w]; if (!Object.keys(l).length) delete db.log.athkar[sel]; save(); athkarSheet(w, 0); } else { l[w] = 1; save(); close(); } },
-  study: () => studySheet(), subj: id => { sheet.subj = id; const s = dlg.scrollTop; studySheet(); dlg.scrollTop = s; }, start: m => { unlockAudio(); db.timer = { at: Date.now(), m: +m, s: sheet.subj || '', day: sel }; save(); timerSheet(); },
-  quick: () => { if (!db.timer) { unlockAudio(); db.timer = { at: Date.now(), m: 25, s: studyNext()[0]?.s.id || '', day: sel }; save(); } timerSheet(); },
-  finish: m => { const t = db.timer; db.timer = null; if (+m > 0) logStudy(t.day, t.s, +m); else save(); close(); }, cancel: () => { db.timer = null; save(); close(); },
+  study: () => studySheet(), subj: id => { sheet.subj = id; const s = dlg.scrollTop; studySheet(); dlg.scrollTop = s; }, start: m => { ready(); db.timer = { at: Date.now(), m: +m, s: sheet.subj || '', day: sel }; save(); timerSheet(); },
+  quick: () => { if (!db.timer) { ready(); db.timer = { at: Date.now(), m: 25, s: studyNext()[0]?.s.id || '', day: sel }; save(); } timerSheet(); },
+  finish: m => { const t = db.timer; db.timer = null; if (+m > 0) timerLog(t, +m); else save(); close(); }, cancel: () => { db.timer = null; save(); close(); },
   unstudy: i => undoable('Session removed', () => { const l = db.log.study[sel]; l.splice(+i, 1); if (!l.length) delete db.log.study[sel]; studySheet(); }), raise: () => { const it = item('study'); setGoal(it, goalAt(it, today) + 2); save(); studySheet(); },
   toggle: id => { flip(item(id), sel); redraw(); },
-  workout: () => workoutSheet(), wstart: () => { unlockAudio(); workoutSheet(true); }, wpause: () => { sheet.on = !sheet.on; dlg.querySelector('[data-act=wpause]').textContent = sheet.on ? 'Pause' : 'Continue'; }, wskip: () => { sheet.t = (Math.floor(sheet.t / MOVE) + 1) * MOVE; },
+  workout: () => workoutSheet(), wstart: () => { ready(); workoutSheet(true); }, wpause: () => { sheet.on = !sheet.on; dlg.querySelector('[data-act=wpause]').textContent = sheet.on ? 'Pause' : 'Continue'; }, wskip: () => { sheet.t = (Math.floor(sheet.t / MOVE) + 1) * MOVE; },
   unread: () => { delete db.log.read[sel]; save(); close(); },
   detail: id => detail(item(id)), calday: k => { flip(sheet.it, k); detail(sheet.it, sheet.month); },
   month: n => { const d = toDate(sheet.month + '-01'); d.setUTCMonth(d.getUTCMonth() + +n); detail(sheet.it, toKey(d).slice(0, 7)); },
@@ -869,9 +866,9 @@ const ACT = {
   unhide: id => undoable(`${item(id).name} is back`, () => { const it = item(id); it.hidden = false; power(it, true); gallery(); }), snooze: () => { db.snooze = add(today, 7); save(); render(); },
   goal: id => goalForm(goal(id)), goaladd: id => goalAdd(goal(id)), goaltoggle: id => { const g = goal(id); g.value = g.value >= 1 ? 0 : 1; save(); render(); if (g.value) burst(from, 14); },
   delgoal: () => { const { g } = sheet; undoable('Goal deleted', () => { db.goals = db.goals.filter(x => x !== g); close(); }); },
-  setup: setupSheet, adj: x => { const [i, n] = x.split('|').map(Number); db.adj[i] = within(db.adj[i] + n, -60, 60); timeCache.clear(); save(); const s = dlg.scrollTop; settings(); dlg.scrollTop = s; },
-  settings, backup, close, restore: () => $('#file').click(),
-  dorestore: () => { db = sheet.d; timeCache.clear(); if (save()) toast('Backup restored'); today = sel = wk = appDay(); close(); }
+  setup: setupSheet, adj: x => { const [i, n] = x.split('|').map(Number); db.adj[i] = within(db.adj[i] + n, -60, 60); timeCache.clear(); save(); again(adjSheet); },
+  settings: () => settings(), backup, close, restore: () => $('#file').click(),
+  dorestore: () => { db = sheet.d; timeCache.clear(); look(); if (save()) toast('Backup restored'); today = sel = wk = appDay(); close(); }
 };
 function after() { const { it, back } = sheet; if (back) detail(it, null, back); else close(); }
 document.addEventListener('click', e => {
@@ -908,11 +905,12 @@ const FORM = {
     if (!o.name) return bad(f.name, 'Give it a name');
     if (f.start) { o.start = f.start.value; if (!isKey(o.start)) return bad(f.start, 'Choose a date'); }
     if (k === 'number') { o.unit = f.unit.value.trim(); o.aim = f.aim.value; o.target = optional(f.target); if (o.target === undefined) return bad(f.target, 'The target must be a number'); }
-    let g = null; if (f.goal) { g = k === 'weekly' ? +f.goal.value : whole(f.goal, 1, k === 'zikr' ? 1000 : 60); if (g === null) return; }
+    let g = null; if (f.goal) { g = k === 'weekly' || k === 'workout' ? +f.goal.value : k === 'water' ? whole(f.goal, 250, 20000) : whole(f.goal, 1, k === 'zikr' ? 1000 : 60); if (g === null) return; }
     if (k === 'zikr') {
       const ph = [...$('#phrases').children].map(r => ({ ar: r.children[0].value.trim(), en: r.children[1].value.trim() })).filter(p => p.ar || p.en).slice(0, 12); if (!ph.length) return toast('Keep at least one phrase');
       if (db.log.zikr?.[today]) { const l = zlog(today); db.log.zikr[today] = ph.map(p => l[db.phrases.findIndex(q => q.ar === p.ar && q.en === p.en)] || 0); } db.phrases = ph; // today's counts stay with their phrase
     }
+    if (k === 'water') { const c = f.cups.value.split(/[ ,]+/).map(Number).filter(n => n >= 10 && n <= 3000).map(Math.round).slice(0, 4); if (!c.length) return bad(f.cups, 'Enter amounts such as 250, 500'); db.set.cups = c; }
     if (k === 'workout') { const m = f.moves.value.split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 30); if (!m.length) return bad(f.moves, 'Keep at least one move'); db.moves = m; }
     if (isNew) db.items.push({ ...it, ...o, id: uid(), goals: [[o.start, g || 1]] }); else { Object.assign(it, o); if (g) setGoal(it, g); }
     const ok = save(); close(); if (ok) toast(isNew ? `${o.name} added` : 'Saved');
@@ -924,7 +922,7 @@ const FORM = {
     if (city === 'gps') { try { toast('Finding your location'); const c = await locate(); if (Math.abs(c.latitude) > 65) return toast('Prayer times this far north or south aren\'t supported.'); place = { name: 'your location', lat: c.latitude, lon: c.longitude }; } catch { return toast('Could not get your location. Allow it in iPhone Settings or choose a city.'); } }
     else if (city !== 'keep') { const c = CITIES.find(c => c[0] === city); place = { name: c[0], lat: c[1], lon: c[2] }; }
     db.place = place; db.week = week; db.exam = isKey(exam) ? exam : null; db.setup = true;
-    db.subjects = [...new Set(names)].map(n => db.subjects.find(s => s.name === n) || { id: uid(), name: n });
+    db.subjects = [...new Set(names)].map((n, i, a) => db.subjects.find(s => s.name === n) || (a.length === db.subjects.length && !a.includes(db.subjects[i].name) ? { ...db.subjects[i], name: n } : { id: uid(), name: n })); // same number of lines means a rename, so its topics and history stay
     timeCache.clear(); today = sel = wk = appDay(); const ok = save(); close(); if (ok) toast('Saved');
   }
 };
@@ -933,16 +931,12 @@ document.addEventListener('submit', e => { e.preventDefault(); FORM[e.target.dat
 /* ---------- app lifecycle ---------- */
 // Keeps the clock current, and moves to the new day at Fajr if the app stayed open.
 function refresh() {
-  const t = appDay(); if (t !== today) { if (sel === today) sel = t; if (wk === today) wk = t; today = t; }
-  if (!dlg.open && !dragging && !editing && !document.hidden && document.activeElement?.id !== 'note') render();
+  const t = appDay(); if (t !== today) { if (sel === today) sel = t; if (wk === today) wk = t; today = t; keepCopy(); }
+  if (!dlg.open && !dragging && !editing && !document.hidden && !$('#view').contains(document.activeElement?.closest('input,textarea,select'))) render();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake = null; if (sheet?.timer || sheet?.phase) awake(true); refresh(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake = null; if (sheet && ['timer', 'phase', 'run', 'after', 'w'].some(k => sheet[k] !== undefined)) awake(true); refresh(); } });
 setInterval(refresh, 30000);
-addEventListener('storage', e => { if (e.key === KEY) { db = load(); timeCache.clear(); if (dlg.open) close(); else render(); } });
+addEventListener('storage', e => { if (e.key === KEY) { db = load(); timeCache.clear(); look(); if (dlg.open) close(); else render(); } });
 // Keep pop-ups above the iPhone keyboard, which covers the page instead of resizing it.
 const vv = window.visualViewport;
 if (vv) { const fit = () => document.documentElement.style.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px'); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-navigator.storage?.persist?.().catch(() => {});
-db = load(); today = sel = wk = appDay();
-render();

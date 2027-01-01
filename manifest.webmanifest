@@ -1,13 +1,13 @@
 {
-  "name": "Tally",
-  "short_name": "Tally",
-  "description": "Private, offline habit and goal tracker",
+  "name": "Mizan",
+  "short_name": "Mizan",
+  "description": "A private, offline life tracker",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#edf2ef",
-  "theme_color": "#edf2ef",
+  "background_color": "#14284f",
+  "theme_color": "#f1f3f8",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
